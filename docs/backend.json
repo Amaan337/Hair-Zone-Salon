@@ -1,0 +1,161 @@
+{
+  "entities": {
+    "BlogPost": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BlogPost",
+      "type": "object",
+      "description": "Represents a single blog post published on the Hair Zone Salon website, providing details about its content and metadata.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the BlogPost entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The main title of the blog post."
+        },
+        "slug": {
+          "type": "string",
+          "description": "A URL-friendly string derived from the title, used for creating clean and readable URLs for the blog post."
+        },
+        "authorName": {
+          "type": "string",
+          "description": "The name of the author or contributor who wrote the blog post."
+        },
+        "publishDate": {
+          "type": "string",
+          "description": "The date and time when the blog post was officially published.",
+          "format": "date-time"
+        },
+        "content": {
+          "type": "string",
+          "description": "The full body content of the blog post, which can include rich text or Markdown."
+        },
+        "thumbnailImageUrl": {
+          "type": "string",
+          "description": "The URL of a featured image or thumbnail associated with the blog post for display in listings or headers.",
+          "format": "uri"
+        },
+        "tagIds": {
+          "type": "array",
+          "description": "An array of unique identifiers referencing Tag entities, indicating the categories or keywords associated with this blog post. (Relationship: Tag N:N BlogPost)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "slug",
+        "authorName",
+        "publishDate",
+        "content"
+      ]
+    },
+    "Tag": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Tag",
+      "type": "object",
+      "description": "Represents a categorization tag that can be applied to blog posts to help organize and filter content.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Tag entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The human-readable name of the tag (e.g., 'Hair Tips', 'Salon News', 'Beauty Trends')."
+        },
+        "slug": {
+          "type": "string",
+          "description": "A URL-friendly string derived from the tag name, used for creating clean URLs for tag pages."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "slug"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/blogPosts/{blogPostId}",
+        "definition": {
+          "entityName": "BlogPost",
+          "schema": {
+            "$ref": "#/backend/entities/BlogPost"
+          },
+          "description": "Stores published blog posts that are publicly accessible. Documents in this collection must have a 'status' field set to 'PUBLISHED' and an 'authorId' field for ownership tracking. Includes denormalized 'authorId' for ownership, and 'status' for explicit state modeling. Read access is public, write access is restricted to blog administrators.",
+          "params": [
+            {
+              "name": "blogPostId",
+              "description": "The unique identifier for a specific blog post."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/draftBlogPosts/{blogPostId}",
+        "definition": {
+          "entityName": "BlogPost",
+          "schema": {
+            "$ref": "#/backend/entities/BlogPost"
+          },
+          "description": "Stores blog posts in a 'DRAFT' state, accessible only by the author or blog administrators. Documents must have a 'status' field set to 'DRAFT' and an 'authorId' field that matches the 'userId' in the path. This path uses Path-Based Ownership for authorization independence. Read/write access is restricted to the owning user or blog administrators.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who owns the draft blog post."
+            },
+            {
+              "name": "blogPostId",
+              "description": "The unique identifier for a specific draft blog post."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/tags/{tagId}",
+        "definition": {
+          "entityName": "Tag",
+          "schema": {
+            "$ref": "#/backend/entities/Tag"
+          },
+          "description": "Stores categorization tags that can be applied to blog posts. These tags are globally readable. Read access is public, write access is restricted to blog administrators.",
+          "params": [
+            {
+              "name": "tagId",
+              "description": "The unique identifier for a specific tag."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_blog_admin/{userId}",
+        "definition": {
+          "entityName": "BlogAdminRole",
+          "schema": {
+            "$ref": "#/backend/entities/BlogAdminRole"
+          },
+          "description": "A collection used for Database-Backed Access Control (DBAC) to define blog administrators. The document ID corresponds to the user's UID. The existence of a document here grants administrative privileges for managing blog content. (Note: 'BlogAdminRole' is a conceptual entity for this design's authorization structure.)",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of a user who is designated as a blog administrator."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure for the 'Hair Zone Salon' blog prioritizes secure, scalable, and debuggable access by adhering to the core design principles. This is achieved primarily through **Authorization Independence**, **Structural Segregation**, and robust **Access Modeling**.\n\n**Authorization Independence via Denormalization:**\n\n1.  **Public Blog Posts (`/blogPosts/{blogPostId}`):** All published blog posts reside in a dedicated top-level collection. Read access to these documents is universal (public). Write access is restricted to authenticated 'blog administrators' as defined in the `/roles_blog_admin` collection. Because all documents in `/blogPosts` are intended for public consumption, no specific authorization fields need to be denormalized within each `BlogPost` document for *read* operations, as the intent is universal readability. For *write* operations, authorization relies on an external, distinct collection (`/roles_blog_admin`), eliminating `get()` calls on parent documents and ensuring atomic write operations.\n2.  **Draft Blog Posts (`/users/{userId}/draftBlogPosts/{blogPostId}`):** Drafts are stored in user-specific subcollections, leveraging **Path-Based Ownership**. The `userId` in the path (e.g., `/users/{request.auth.uid}/...`) directly identifies the owner. This makes authorization trivial and independent, as a user's `uid` must match the `userId` in the path to access their drafts. The `BlogPost` entity for drafts implicitly requires an `authorId` field within the document, which must match the `userId` in the path for robust rules, further ensuring authorization independence.\n3.  **Tags (`/tags/{tagId}`):** Similar to public blog posts, tags are globally readable by everyone and writeable only by blog administrators, ensuring simple and independent access control.\n\n**QAPs (Rules are not Filters):**\n\n1.  **Public Collections (`/blogPosts`, `/tags`):** By segregating published content into its own collection (`/blogPosts`), all documents within it are uniformly publicly readable. This perfectly supports 'Queries as Authorization Predicates' because any `list` operation on `/blogPosts` or `/tags` will return only publicly intended data without requiring complex server-side filtering logic in security rules. The rule simply grants `read` access to `allow read: if true;` for all documents.\n2.  **Private Collections (`/users/{userId}/draftBlogPosts`):** For user-specific drafts, the path structure `/users/{userId}/draftBlogPosts/{blogPostId}` inherently implements QAPs. A user can only query for their own drafts by specifying their `userId` in the path, ensuring that `list` operations implicitly filter by owner without additional rule-level filtering.\n\n**Structural Segregation & Explicit State Modeling:**\n\n*   **Homogeneous Security Posture:** The design strictly segregates content based on its security posture. Published content (public read) is in `/blogPosts`, while private content (author-only read/write) is in `/users/{userId}/draftBlogPosts`. This avoids mixing different access requirements within a single collection, simplifying security rules significantly.\n*   **Explicit State:** The `BlogPost` entity (implicitly extended for this design) should include a `status` field (e.g., `DRAFT`, `PUBLISHED`). This field explicitly models the lifecycle state, allowing security rules to easily differentiate access based on content status (e.g., only `PUBLISHED` posts appear in `/blogPosts`, only `DRAFT` posts in `/users/{userId}/draftBlogPosts`).\n\n**DBAC (Database-Backed Access Control):**\n\n*   **`roles_blog_admin`:** A dedicated collection (`/roles_blog_admin/{userId}`) is used to store the `uid`s of users who are blog administrators. The existence of a document `doc('/roles_blog_admin/' + request.auth.uid).exists()` serves as the authorization check for granting write permissions to `blogPosts` and `tags`, adhering to DBAC principles and avoiding custom claims."
+  }
+}

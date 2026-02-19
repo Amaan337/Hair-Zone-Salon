@@ -1,0 +1,110 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * HAIR ZONE SALON BLOG - SECURITY RULES CONFIGURATION
+     * 
+     * CORE PHILOSOPHY:
+     * This ruleset implements a hybrid security model combining Role-Based Access Control (RBAC) 
+     * via Database-Backed Access Control (DBAC) and strict User-Ownership models.
+     * 
+     * DATA STRUCTURE:
+     * - /blogPosts/{id}: Publicly readable content managed by authorized administrators.
+     * - /tags/{id}: Publicly readable categorization data managed by administrators.
+     * - /users/{userId}/draftBlogPosts/{id}: Private workspace for authors to create and edit content 
+     *   before publication. Access is restricted to the specific user and administrators.
+     * - /roles_blog_admin/{userId}: A protected registry of users with administrative privileges.
+     * 
+     * KEY SECURITY DECISIONS:
+     * 1. DBAC for Admin: Admin status is verified by checking for the existence of a document 
+     *    in the /roles_blog_admin collection matching the user's UID.
+     * 2. Path-Based Ownership: Drafts are secured using the user's UID in the document path.
+     * 3. Relational Integrity: The rules enforce that internal 'authorId' fields match the 
+     *    authenticated user during creation to ensure data consistency.
+     * 4. Public Access: Published blog posts and tags are readable by everyone (including 
+     *    unauthenticated users) to facilitate SEO and general discovery.
+     */
+
+    // --- GLOBAL HELPER FUNCTIONS ---
+
+    /** @description Checks if the user is authenticated with any provider. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** @description Checks if the user has a document in the admin roles collection. */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_blog_admin/$(request.auth.uid));
+    }
+
+    /** @description Checks if the provided userId matches the authenticated user's UID. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** @description Verifies ownership and ensures the resource exists for destructive operations. */
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    /** @description Verifies admin status and ensures the resource exists for destructive operations. */
+    function isExistingAdmin() {
+      return resource != null && isAdmin();
+    }
+
+    // --- COLLECTION RULES ---
+
+    /**
+     * @description Public blog posts accessible to all visitors. Writes restricted to blog admins.
+     * @path /blogPosts/{blogPostId}
+     * @allow (get) request.auth == null
+     * @deny (create) request.auth.uid == 'standard_user_123' (not an admin)
+     * @principle DBAC for writes, Public Read for consumption.
+     */
+    match /blogPosts/{blogPostId} {
+      allow get, list: if true;
+      allow create: if isAdmin() && request.resource.data.authorId == request.auth.uid;
+      allow update, delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description User-specific drafts. Accessible only by the owner or an administrator.
+     * @path /users/{userId}/draftBlogPosts/{blogPostId}
+     * @allow (create) request.auth.uid == userId
+     * @deny (list) request.auth.uid != userId && !isAdmin()
+     * @principle Path-based ownership and relational integrity validation.
+     */
+    match /users/{userId}/draftBlogPosts/{blogPostId} {
+      allow get, list: if isOwner(userId) || isAdmin();
+      allow create: if (isOwner(userId) || isAdmin()) && request.resource.data.authorId == userId;
+      allow update: if (isExistingOwner(userId) || isExistingAdmin()) && request.resource.data.authorId == resource.data.authorId;
+      allow delete: if isExistingOwner(userId) || isExistingAdmin();
+    }
+
+    /**
+     * @description Global categorization tags. Publicly readable, admin-managed.
+     * @path /tags/{tagId}
+     * @allow (get) true
+     * @deny (delete) request.auth.uid == 'standard_user_123'
+     * @principle Publicly accessible metadata with restricted write access.
+     */
+    match /tags/{tagId} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update, delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Registry for blog administrators. Read-only for authenticated users.
+     * @path /roles_blog_admin/{userId}
+     * @allow (get) request.auth != null
+     * @deny (create) true (Writes should be handled via Admin SDK/Console)
+     * @principle Database-Backed Access Control (DBAC) source of truth.
+     */
+    match /roles_blog_admin/{userId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if false; 
+    }
+  }
+}
