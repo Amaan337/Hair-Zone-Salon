@@ -23,7 +23,7 @@ const reviews = [
   {
     name: "Robert Chen",
     role: "Grooming Fanatic",
-    content: "Hair Zone is consistently great. Their beard grooming is second to none in the city. Professional, clean, and stylish.",
+    content: "ye kiya h black black",
     rating: 5,
     initials: "RC"
   }
@@ -48,21 +48,21 @@ export function Testimonials() {
   }, []);
 
   return (
-    <section className="py-24 px-6 bg-black text-white relative overflow-hidden">
+    <section className="py-24 px-6 bg-secondary/10 text-foreground relative overflow-hidden">
       {/* Background decoration */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-[100px]" />
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-primary/10 rounded-full blur-[100px]" />
+      <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-[100px]" />
+      <div className="absolute bottom-0 left-0 w-96 h-96 bg-primary/5 rounded-full blur-[100px]" />
 
       <div className="max-w-7xl mx-auto relative z-10">
         <div className="text-center mb-16 space-y-4 reveal">
           <h2 className="text-primary font-semibold tracking-widest uppercase text-sm">Testimonials</h2>
-          <h3 className="text-4xl md:text-5xl font-bold">What Our Clients Say</h3>
+          <h3 className="text-4xl md:text-5xl font-bold text-black">What Our Clients Say</h3>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {reviews.map((review, i) => (
-            <div key={i} className="reveal bg-white/5 border border-white/10 p-10 rounded-3xl relative backdrop-blur-sm hover:bg-white/10 transition-colors duration-500">
-              <Quote className="absolute top-6 right-8 w-12 h-12 text-primary/20" />
+            <div key={i} className="reveal bg-white border border-primary/10 p-10 rounded-3xl relative shadow-sm hover:shadow-md transition-all duration-500">
+              <Quote className="absolute top-6 right-8 w-12 h-12 text-primary/10" />
               
               <div className="flex gap-1 mb-6">
                 {[...Array(review.rating)].map((_, i) => (
@@ -70,17 +70,17 @@ export function Testimonials() {
                 ))}
               </div>
 
-              <p className="text-gray-300 text-lg leading-relaxed mb-8 italic">
+              <p className="text-muted-foreground text-lg leading-relaxed mb-8 italic">
                 "{review.content}"
               </p>
 
               <div className="flex items-center gap-4">
-                <Avatar className="h-14 w-14 border-2 border-primary/50">
+                <Avatar className="h-14 w-14 border-2 border-primary/20">
                   <AvatarImage src={`https://picsum.photos/seed/${review.name}/100`} />
-                  <AvatarFallback className="bg-primary text-black font-bold">{review.initials}</AvatarFallback>
+                  <AvatarFallback className="bg-primary text-white font-bold">{review.initials}</AvatarFallback>
                 </Avatar>
                 <div>
-                  <h5 className="font-bold text-lg">{review.name}</h5>
+                  <h5 className="font-bold text-lg text-black">{review.name}</h5>
                   <p className="text-sm text-primary font-medium">{review.role}</p>
                 </div>
               </div>
