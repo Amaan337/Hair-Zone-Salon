@@ -8,4 +8,7 @@ export type ImagePlaceholder = {
 };
 
 // Ensuring the exported constant is always an array to prevent .find() or .filter() errors
-export const PlaceHolderImages: ImagePlaceholder[] = data?.placeholderImages || [];
+// Exporting as a safe constant that never points to undefined
+const images: ImagePlaceholder[] = data?.placeholderImages || [];
+
+export const PlaceHolderImages = images;

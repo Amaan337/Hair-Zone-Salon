@@ -7,7 +7,13 @@ import { useEffect, useRef } from "react";
 
 export function About() {
   const sectionRef = useRef<HTMLDivElement>(null);
-  const aboutImg = PlaceHolderImages.find(img => img.id === "about-salon");
+  
+  // Safe lookup with fallback
+  const aboutImg = PlaceHolderImages?.find(img => img.id === "about-salon") || {
+    imageUrl: "https://picsum.photos/seed/stylist/800/600",
+    description: "Expert stylist working on a client's hair",
+    imageHint: "hair stylist"
+  };
 
   useEffect(() => {
     const observer = new IntersectionObserver((entries) => {
@@ -31,11 +37,11 @@ export function About() {
         <div className="relative reveal">
           <div className="relative h-[400px] md:h-[600px] rounded-3xl overflow-hidden gold-glow z-10">
             <Image
-              src={aboutImg?.imageUrl || "https://picsum.photos/seed/stylist/800/600"}
-              alt="Our Salon Interior"
+              src={aboutImg.imageUrl}
+              alt={aboutImg.description}
               fill
               className="object-cover"
-              data-ai-hint="hair stylist"
+              data-ai-hint={aboutImg.imageHint}
             />
           </div>
           {/* Decorative Elements */}

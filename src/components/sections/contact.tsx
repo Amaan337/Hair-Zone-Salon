@@ -42,7 +42,7 @@ export function Contact() {
                 </div>
                 <div>
                   <h5 className="font-bold text-lg">Address</h5>
-                  <p className="text-muted-foreground">123 Style Avenue, <br />Fashion District, NY 10001</p>
+                  <p className="text-muted-foreground">Akbari Jama Masjid Road, <br />Sector 22, Noida, UP 201301</p>
                 </div>
               </div>
               <div className="flex gap-4">
@@ -51,7 +51,7 @@ export function Contact() {
                 </div>
                 <div>
                   <h5 className="font-bold text-lg">Phone</h5>
-                  <p className="text-muted-foreground">+1 (555) 123-4567 <br />+1 (555) 987-6543</p>
+                  <p className="text-muted-foreground">+91 98765 43210 <br />+91 120 456 7890</p>
                 </div>
               </div>
               <div className="flex gap-4">
@@ -88,21 +88,21 @@ export function Contact() {
 
           {/* Map Container */}
           <div className="reveal h-[500px] lg:h-auto rounded-3xl overflow-hidden shadow-2xl relative border-4 border-white bg-gray-100">
-            {/* 
-                Aap apna Google Maps iframe code yahan paste kar sakte hain. 
-                Abhi ke liye main ek placeholder video/image ki tarah space chhod raha hoon.
-            */}
-            <div className="w-full h-full min-h-[400px] flex items-center justify-center">
-               <div className="text-center space-y-4">
-                <MapPin className="w-16 h-16 text-primary mx-auto opacity-50" />
-                <p className="text-muted-foreground font-medium px-10">Google Map will be embedded here. Please provide the iframe code.</p>
-              </div>
-            </div>
+            <iframe 
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2850.9615590094045!2d77.3074671!3d28.591929000000004!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390ce48c9d102c1b%3A0xd247049122f58286!2zQWtiYXJpIEphbWEgTWFzamlkINis2KfZhdi5INmF2LPYrNivINin2qnYqNix24w!5e1!3m2!1sen!2sin!4v1771519026729!5m2!1sen!2sin" 
+              width="100%" 
+              height="100%" 
+              style={{ border: 0 }} 
+              allowFullScreen={true} 
+              loading="lazy" 
+              referrerPolicy="no-referrer-when-downgrade"
+              className="w-full h-full min-h-[400px]"
+            ></iframe>
             
             {/* Info Overlay */}
             <div className="absolute top-10 left-10 bg-white/90 backdrop-blur-sm p-4 rounded-xl shadow-lg border-l-4 border-primary max-w-xs z-10">
               <h6 className="font-bold mb-1">Visit Our Salon</h6>
-              <p className="text-sm text-muted-foreground">We are located in the heart of the Fashion District. Free parking available for clients.</p>
+              <p className="text-sm text-muted-foreground">We are located in Sector 22, near the landmark. Free parking available for clients.</p>
             </div>
           </div>
         </div>
