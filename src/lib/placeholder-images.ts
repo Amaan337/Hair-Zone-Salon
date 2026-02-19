@@ -7,4 +7,5 @@ export type ImagePlaceholder = {
   imageHint: string;
 };
 
-export const PlaceHolderImages: ImagePlaceholder[] = data.placeholderImages;
+// Ensuring the exported constant is always an array to prevent .find() or .filter() errors
+export const PlaceHolderImages: ImagePlaceholder[] = data?.placeholderImages || [];

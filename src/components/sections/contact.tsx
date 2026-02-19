@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef } from "react";
@@ -87,17 +86,21 @@ export function Contact() {
             </form>
           </div>
 
-          {/* Map Placeholder */}
-          <div className="reveal h-[500px] lg:h-auto rounded-3xl overflow-hidden shadow-2xl relative border-4 border-white">
-            {/* Map Placeholder Image */}
-            <div className="absolute inset-0 bg-gray-200 animate-pulse flex items-center justify-center">
-              <div className="text-center space-y-4">
+          {/* Map Container */}
+          <div className="reveal h-[500px] lg:h-auto rounded-3xl overflow-hidden shadow-2xl relative border-4 border-white bg-gray-100">
+            {/* 
+                Aap apna Google Maps iframe code yahan paste kar sakte hain. 
+                Abhi ke liye main ek placeholder video/image ki tarah space chhod raha hoon.
+            */}
+            <div className="w-full h-full min-h-[400px] flex items-center justify-center">
+               <div className="text-center space-y-4">
                 <MapPin className="w-16 h-16 text-primary mx-auto opacity-50" />
-                <p className="text-muted-foreground font-medium">Map View Placeholder</p>
+                <p className="text-muted-foreground font-medium px-10">Google Map will be embedded here. Please provide the iframe code.</p>
               </div>
             </div>
-            {/* Overlay */}
-            <div className="absolute top-10 left-10 bg-white p-4 rounded-xl shadow-lg border-l-4 border-primary max-w-xs z-10">
+            
+            {/* Info Overlay */}
+            <div className="absolute top-10 left-10 bg-white/90 backdrop-blur-sm p-4 rounded-xl shadow-lg border-l-4 border-primary max-w-xs z-10">
               <h6 className="font-bold mb-1">Visit Our Salon</h6>
               <p className="text-sm text-muted-foreground">We are located in the heart of the Fashion District. Free parking available for clients.</p>
             </div>
