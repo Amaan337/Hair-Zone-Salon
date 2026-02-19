@@ -5,20 +5,25 @@ import React, { useState, useEffect } from "react";
 import { Scissors, Menu, X, Sun, Moon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const navItems = [
-  { name: "Home", href: "#home" },
-  { name: "Services", href: "#services" },
-  { name: "About", href: "#about" },
-  { name: "Gallery", href: "#gallery" },
-  { name: "Pricing", href: "#pricing" },
-  { name: "Contact", href: "#contact" },
+  { name: "Home", href: "/#home" },
+  { name: "Services", href: "/#services" },
+  { name: "About", href: "/#about" },
+  { name: "Gallery", href: "/#gallery" },
+  { name: "Pricing", href: "/#pricing" },
+  { name: "Blog", href: "/blog" },
+  { name: "Contact", href: "/#contact" },
 ];
 
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const pathname = usePathname();
+  const isHomePage = pathname === "/";
 
   useEffect(() => {
     const handleScroll = () => {
@@ -26,7 +31,6 @@ export function Navbar() {
     };
     window.addEventListener("scroll", handleScroll);
 
-    // Initialize theme from localStorage or system preference
     const savedTheme = localStorage.getItem("theme") as "light" | "dark" | null;
     const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     const initialTheme = savedTheme || systemTheme;
@@ -50,41 +54,45 @@ export function Navbar() {
     }
   };
 
+  const textColorClass = isScrolled 
+    ? "text-foreground" 
+    : (isHomePage ? "text-white sm:text-foreground lg:text-white" : "text-foreground");
+
   return (
     <nav
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-all duration-300 px-6 py-4",
         isScrolled
           ? "bg-background/80 backdrop-blur-md shadow-md py-3"
-          : "bg-transparent"
+          : (isHomePage ? "bg-transparent" : "bg-background/80 backdrop-blur-md")
       )}
     >
       <div className="max-w-7xl mx-auto flex items-center justify-between">
-        <a href="#home" className="flex items-center gap-2 group">
+        <Link href="/" className="flex items-center gap-2 group">
           <div className="p-2 bg-primary rounded-lg text-white group-hover:rotate-12 transition-transform">
             <Scissors className="h-6 w-6" />
           </div>
           <span className={cn(
             "text-2xl font-bold tracking-tighter transition-colors",
-            isScrolled ? "text-foreground" : "text-white sm:text-foreground lg:text-white"
+            textColorClass
           )}>
             HAIR ZONE
           </span>
-        </a>
+        </Link>
 
         {/* Desktop Nav */}
         <div className="hidden md:flex items-center gap-6">
           {navItems.map((item) => (
-            <a
+            <Link
               key={item.name}
               href={item.href}
               className={cn(
                 "text-sm font-medium hover:text-primary transition-colors",
-                isScrolled ? "text-foreground" : "text-white lg:text-white sm:text-foreground"
+                textColorClass
               )}
             >
               {item.name}
-            </a>
+            </Link>
           ))}
           
           <div className="flex items-center gap-4">
@@ -94,7 +102,7 @@ export function Navbar() {
               onClick={toggleTheme}
               className={cn(
                 "rounded-full transition-all",
-                isScrolled ? "text-foreground" : "text-white lg:text-white sm:text-foreground"
+                textColorClass
               )}
             >
               {theme === "light" ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
@@ -114,7 +122,7 @@ export function Navbar() {
             onClick={toggleTheme}
             className={cn(
               "rounded-full",
-              isScrolled ? "text-foreground" : "text-white sm:text-foreground"
+              textColorClass
             )}
           >
             {theme === "light" ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
@@ -122,7 +130,7 @@ export function Navbar() {
           <button
             className={cn(
               "p-2",
-              isScrolled ? "text-foreground" : "text-white sm:text-foreground"
+              textColorClass
             )}
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           >
@@ -136,14 +144,14 @@ export function Navbar() {
         <div className="md:hidden absolute top-full left-0 right-0 bg-background border-b shadow-xl animate-in slide-in-from-top duration-300">
           <div className="flex flex-col p-6 gap-4">
             {navItems.map((item) => (
-              <a
+              <Link
                 key={item.name}
                 href={item.href}
                 className="text-lg font-medium text-foreground hover:text-primary"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 {item.name}
-              </a>
+              </Link>
             ))}
             <Button className="w-full">Book Appointment</Button>
           </div>
