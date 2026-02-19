@@ -1,0 +1,53 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "hero-bg",
+      "description": "Premium salon interior with modern chairs and mirrors",
+      "imageUrl": "https://picsum.photos/seed/salon1/1920/1080",
+      "imageHint": "luxury salon"
+    },
+    {
+      "id": "about-salon",
+      "description": "Expert stylist working on a client's hair",
+      "imageUrl": "https://picsum.photos/seed/stylist/800/600",
+      "imageHint": "hair stylist"
+    },
+    {
+      "id": "gallery-1",
+      "description": "Modern haircut style",
+      "imageUrl": "https://picsum.photos/seed/hair1/600/800",
+      "imageHint": "haircut style"
+    },
+    {
+      "id": "gallery-2",
+      "description": "Professional hair coloring result",
+      "imageUrl": "https://picsum.photos/seed/color1/600/800",
+      "imageHint": "hair color"
+    },
+    {
+      "id": "gallery-3",
+      "description": "Elegant wedding hair styling",
+      "imageUrl": "https://picsum.photos/seed/style1/600/800",
+      "imageHint": "hair styling"
+    },
+    {
+      "id": "gallery-4",
+      "description": "Precision beard grooming",
+      "imageUrl": "https://picsum.photos/seed/beard1/600/800",
+      "imageHint": "beard grooming"
+    },
+    {
+      "id": "gallery-5",
+      "description": "Relaxing facial treatment",
+      "imageUrl": "https://picsum.photos/seed/facial1/600/800",
+      "imageHint": "facial treatment"
+    },
+    {
+      "id": "gallery-6",
+      "description": "Salon premium hair products",
+      "imageUrl": "https://picsum.photos/seed/products1/600/800",
+      "imageHint": "hair products"
+    }
+  ]
+}

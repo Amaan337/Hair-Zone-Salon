@@ -1,0 +1,100 @@
+
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { Scissors, Menu, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+
+const navItems = [
+  { name: "Home", href: "#home" },
+  { name: "Services", href: "#services" },
+  { name: "About", href: "#about" },
+  { name: "Gallery", href: "#gallery" },
+  { name: "Pricing", href: "#pricing" },
+  { name: "Contact", href: "#contact" },
+];
+
+export function Navbar() {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 50);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  return (
+    <nav
+      className={cn(
+        "fixed top-0 left-0 right-0 z-50 transition-all duration-300 px-6 py-4",
+        isScrolled
+          ? "bg-white/80 backdrop-blur-md shadow-md py-3"
+          : "bg-transparent"
+      )}
+    >
+      <div className="max-w-7xl mx-auto flex items-center justify-between">
+        <a href="#home" className="flex items-center gap-2 group">
+          <div className="p-2 bg-primary rounded-lg text-white group-hover:rotate-12 transition-transform">
+            <Scissors className="h-6 w-6" />
+          </div>
+          <span className={cn(
+            "text-2xl font-bold tracking-tighter transition-colors",
+            isScrolled ? "text-black" : "text-white sm:text-black lg:text-white"
+          )}>
+            HAIR ZONE
+          </span>
+        </a>
+
+        {/* Desktop Nav */}
+        <div className="hidden md:flex items-center gap-8">
+          {navItems.map((item) => (
+            <a
+              key={item.name}
+              href={item.href}
+              className={cn(
+                "text-sm font-medium hover:text-primary transition-colors",
+                isScrolled ? "text-black" : "text-white lg:text-white sm:text-black"
+              )}
+            >
+              {item.name}
+            </a>
+          ))}
+          <Button className="gold-glow hover:scale-105 transition-all">
+            Book Now
+          </Button>
+        </div>
+
+        {/* Mobile Toggle */}
+        <button
+          className="md:hidden p-2 text-black"
+          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+        >
+          {isMobileMenuOpen ? <X /> : <Menu />}
+        </button>
+      </div>
+
+      {/* Mobile Menu */}
+      {isMobileMenuOpen && (
+        <div className="md:hidden absolute top-full left-0 right-0 bg-white border-b shadow-xl animate-in slide-in-from-top duration-300">
+          <div className="flex flex-col p-6 gap-4">
+            {navItems.map((item) => (
+              <a
+                key={item.name}
+                href={item.href}
+                className="text-lg font-medium text-black hover:text-primary"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                {item.name}
+              </a>
+            ))}
+            <Button className="w-full">Book Appointment</Button>
+          </div>
+        </div>
+      )}
+    </nav>
+  );
+}

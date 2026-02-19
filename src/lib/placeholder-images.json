@@ -1,3 +1,52 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-bg",
+      "description": "Premium salon interior with modern chairs and mirrors",
+      "imageUrl": "https://images.unsplash.com/photo-1618803208984-d8ce17b9093d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bHV4dXJ5JTIwc2Fsb258ZW58MHx8fHwxNzcxNDk2MzY0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "luxury salon"
+    },
+    {
+      "id": "about-salon",
+      "description": "Expert stylist working on a client's hair",
+      "imageUrl": "https://images.unsplash.com/photo-1734111719430-fe4a3973f8af?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxoYWlyJTIwc3R5bGlzdHxlbnwwfHx8fDE3NzE0OTYzNjN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "hair stylist"
+    },
+    {
+      "id": "gallery-1",
+      "description": "Modern haircut style",
+      "imageUrl": "https://images.unsplash.com/photo-1725114077889-d38ea6c4487d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxoYWlyY3V0JTIwc3R5bGV8ZW58MHx8fHwxNzcxNDc4NjE2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "haircut style"
+    },
+    {
+      "id": "gallery-2",
+      "description": "Professional hair coloring result",
+      "imageUrl": "https://images.unsplash.com/photo-1707812343087-c9ff9e5abb43?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxoYWlyJTIwY29sb3J8ZW58MHx8fHwxNzcxMzk1OTA0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "hair color"
+    },
+    {
+      "id": "gallery-3",
+      "description": "Elegant wedding hair styling",
+      "imageUrl": "https://images.unsplash.com/photo-1549236177-f9b0031756eb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxoYWlyJTIwc3R5bGluZ3xlbnwwfHx8fDE3NzE0OTYzNjR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "hair styling"
+    },
+    {
+      "id": "gallery-4",
+      "description": "Precision beard grooming",
+      "imageUrl": "https://images.unsplash.com/photo-1704124205210-34fd56da2707?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxiZWFyZCUyMGdyb29taW5nfGVufDB8fHx8MTc3MTQ5NjM2NHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "beard grooming"
+    },
+    {
+      "id": "gallery-5",
+      "description": "Relaxing facial treatment",
+      "imageUrl": "https://images.unsplash.com/photo-1713824096348-c1956e6da321?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxmYWNpYWwlMjB0cmVhdG1lbnR8ZW58MHx8fHwxNzcxNDQ4NzcxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "facial treatment"
+    },
+    {
+      "id": "gallery-6",
+      "description": "Salon premium hair products",
+      "imageUrl": "https://images.unsplash.com/photo-1626379501846-0df4067b8bb9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxoYWlyJTIwcHJvZHVjdHN8ZW58MHx8fHwxNzcxNDk2MzY0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "hair products"
+    }
+  ]
 }
