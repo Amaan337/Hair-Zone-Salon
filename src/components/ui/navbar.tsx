@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Scissors, Menu, X } from "lucide-react";
+import { Scissors, Menu, X, Sun, Moon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
@@ -18,21 +18,44 @@ const navItems = [
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
     };
     window.addEventListener("scroll", handleScroll);
+
+    // Initialize theme from localStorage or system preference
+    const savedTheme = localStorage.getItem("theme") as "light" | "dark" | null;
+    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    const initialTheme = savedTheme || systemTheme;
+    
+    setTheme(initialTheme);
+    if (initialTheme === "dark") {
+      document.documentElement.classList.add("dark");
+    }
+
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  const toggleTheme = () => {
+    const newTheme = theme === "light" ? "dark" : "light";
+    setTheme(newTheme);
+    localStorage.setItem("theme", newTheme);
+    if (newTheme === "dark") {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  };
 
   return (
     <nav
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-all duration-300 px-6 py-4",
         isScrolled
-          ? "bg-white/80 backdrop-blur-md shadow-md py-3"
+          ? "bg-background/80 backdrop-blur-md shadow-md py-3"
           : "bg-transparent"
       )}
     >
@@ -43,49 +66,80 @@ export function Navbar() {
           </div>
           <span className={cn(
             "text-2xl font-bold tracking-tighter transition-colors",
-            isScrolled ? "text-black" : "text-white sm:text-black lg:text-white"
+            isScrolled ? "text-foreground" : "text-white sm:text-foreground lg:text-white"
           )}>
             HAIR ZONE
           </span>
         </a>
 
         {/* Desktop Nav */}
-        <div className="hidden md:flex items-center gap-8">
+        <div className="hidden md:flex items-center gap-6">
           {navItems.map((item) => (
             <a
               key={item.name}
               href={item.href}
               className={cn(
                 "text-sm font-medium hover:text-primary transition-colors",
-                isScrolled ? "text-black" : "text-white lg:text-white sm:text-black"
+                isScrolled ? "text-foreground" : "text-white lg:text-white sm:text-foreground"
               )}
             >
               {item.name}
             </a>
           ))}
-          <Button className="gold-glow hover:scale-105 transition-all">
-            Book Now
-          </Button>
+          
+          <div className="flex items-center gap-4">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={toggleTheme}
+              className={cn(
+                "rounded-full transition-all",
+                isScrolled ? "text-foreground" : "text-white lg:text-white sm:text-foreground"
+              )}
+            >
+              {theme === "light" ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+            </Button>
+            
+            <Button className="gold-glow hover:scale-105 transition-all">
+              Book Now
+            </Button>
+          </div>
         </div>
 
         {/* Mobile Toggle */}
-        <button
-          className="md:hidden p-2 text-black"
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-        >
-          {isMobileMenuOpen ? <X /> : <Menu />}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleTheme}
+            className={cn(
+              "rounded-full",
+              isScrolled ? "text-foreground" : "text-white sm:text-foreground"
+            )}
+          >
+            {theme === "light" ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+          </Button>
+          <button
+            className={cn(
+              "p-2",
+              isScrolled ? "text-foreground" : "text-white sm:text-foreground"
+            )}
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          >
+            {isMobileMenuOpen ? <X /> : <Menu />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Menu */}
       {isMobileMenuOpen && (
-        <div className="md:hidden absolute top-full left-0 right-0 bg-white border-b shadow-xl animate-in slide-in-from-top duration-300">
+        <div className="md:hidden absolute top-full left-0 right-0 bg-background border-b shadow-xl animate-in slide-in-from-top duration-300">
           <div className="flex flex-col p-6 gap-4">
             {navItems.map((item) => (
               <a
                 key={item.name}
                 href={item.href}
-                className="text-lg font-medium text-black hover:text-primary"
+                className="text-lg font-medium text-foreground hover:text-primary"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 {item.name}
