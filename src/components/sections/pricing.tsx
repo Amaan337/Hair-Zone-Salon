@@ -83,16 +83,6 @@ export function Pricing() {
             </div>
           ))}
         </div>
-
-        <div className="mt-20 text-center reveal">
-          <div className="inline-block p-1 bg-accent/50 rounded-2xl">
-            <div className="bg-white p-8 rounded-xl shadow-lg border-2 border-primary/10 max-w-3xl">
-              <h5 className="text-2xl font-bold mb-4">First Time Client Offer</h5>
-              <p className="text-muted-foreground mb-6">Enjoy 20% off your first visit to Hair Zone Salon. Mention code: <span className="text-black font-bold">WELCOMEZONE</span></p>
-              <Button size="lg" className="gold-glow">Claim Discount Now</Button>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
   );

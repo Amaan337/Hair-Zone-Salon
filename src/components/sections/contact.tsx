@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef } from "react";
@@ -81,8 +82,9 @@ export function Contact() {
                 <Input placeholder="Email Address" type="email" className="h-12 border-secondary bg-secondary/20" />
               </div>
               <Input placeholder="Subject" className="h-12 border-secondary bg-secondary/20" />
-              <Textarea placeholder="How can we help you?" className="min-h-[150px] border-secondary bg-secondary/20" />
-              <Button size="lg" className="w-full gold-glow h-14 text-lg">Send Message</Button>
+              <button type="submit" className="w-full bg-primary text-white font-bold h-14 rounded-xl hover:bg-primary/90 transition-all gold-glow">
+                Send Message
+              </button>
             </form>
           </div>
 
@@ -98,12 +100,6 @@ export function Contact() {
               referrerPolicy="no-referrer-when-downgrade"
               className="w-full h-full min-h-[400px]"
             ></iframe>
-            
-            {/* Info Overlay */}
-            <div className="absolute top-10 left-10 bg-white/90 backdrop-blur-sm p-4 rounded-xl shadow-lg border-l-4 border-primary max-w-xs z-10">
-              <h6 className="font-bold mb-1">Visit Our Salon</h6>
-              <p className="text-sm text-muted-foreground">We are located in Sector 22, near the landmark. Free parking available for clients.</p>
-            </div>
           </div>
         </div>
       </div>
