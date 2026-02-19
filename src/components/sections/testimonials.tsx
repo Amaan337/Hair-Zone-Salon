@@ -19,13 +19,6 @@ const reviews = [
     content: "Found my forever salon! The coloring expert understood exactly what I wanted and the result surpassed my expectations.",
     rating: 5,
     initials: "SP"
-  },
-  {
-    name: "Robert Chen",
-    role: "Grooming Fanatic",
-    content: "ye kiya h black black",
-    rating: 5,
-    initials: "RC"
   }
 ];
 
@@ -59,7 +52,7 @@ export function Testimonials() {
           <h3 className="text-4xl md:text-5xl font-bold text-black">What Our Clients Say</h3>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8 max-w-4xl mx-auto">
           {reviews.map((review, i) => (
             <div key={i} className="reveal bg-white border border-primary/10 p-10 rounded-3xl relative shadow-sm hover:shadow-md transition-all duration-500">
               <Quote className="absolute top-6 right-8 w-12 h-12 text-primary/10" />
