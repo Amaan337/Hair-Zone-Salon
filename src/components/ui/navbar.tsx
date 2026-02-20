@@ -54,9 +54,10 @@ export function Navbar() {
     }
   };
 
+  // Logic: White at the top of homepage, black when scrolled or on other pages
   const textColorClass = isScrolled 
     ? "text-foreground" 
-    : (isHomePage ? "text-white sm:text-foreground lg:text-white" : "text-foreground");
+    : (isHomePage ? "text-white" : "text-foreground");
 
   return (
     <nav
