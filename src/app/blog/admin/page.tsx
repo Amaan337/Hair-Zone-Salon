@@ -58,7 +58,7 @@ export default function BlogAdminPage() {
       content,
       slug: title.toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, ''),
       thumbnailImageUrl: thumbnailUrl || 'https://picsum.photos/seed/blog/600/400',
-      authorName: authorName || 'Hair Zone Admin',
+      authorName: authorName || 'Unisex Premium Admin',
       publishDate: serverTimestamp(),
       authorId: user.uid
     };

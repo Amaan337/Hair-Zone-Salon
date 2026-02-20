@@ -73,10 +73,10 @@ export function Navbar() {
             <Scissors className="h-6 w-6" />
           </div>
           <span className={cn(
-            "text-2xl font-bold tracking-tighter transition-colors",
+            "text-2xl font-bold tracking-tighter transition-colors uppercase",
             textColorClass
           )}>
-            HAIR ZONE
+            UNISEX PREMIUM
           </span>
         </Link>
 

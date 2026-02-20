@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -57,10 +58,10 @@ export function About() {
         {/* Content Side */}
         <div className="space-y-8 reveal">
           <div className="space-y-4">
-            <h2 className="text-primary font-semibold tracking-widest uppercase text-sm">About Hair Zone</h2>
+            <h2 className="text-primary font-semibold tracking-widest uppercase text-sm">About Unisex Premium</h2>
             <h3 className="text-4xl md:text-5xl font-bold text-black leading-tight">Mastering The Art Of <span className="text-primary">Grooming</span> Since 2008</h3>
             <p className="text-lg text-muted-foreground leading-relaxed">
-              At Hair Zone Salon, we believe that every individual has a unique style waiting to be discovered. Our mission is to provide an unparalleled experience that combines modern techniques with classic hospitality.
+              At Unisex Premium Salon, we believe that every individual has a unique style waiting to be discovered. Our mission is to provide an unparalleled experience that combines modern techniques with classic hospitality.
             </p>
           </div>
 

@@ -1,3 +1,4 @@
+
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
@@ -15,7 +16,7 @@ export function Hero() {
       <div className="absolute inset-0 z-0">
         <Image
           src={heroImage.imageUrl}
-          alt="Hair Zone Salon"
+          alt="Unisex Premium Salon"
           fill
           className="object-cover"
           priority

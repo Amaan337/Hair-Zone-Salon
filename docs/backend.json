@@ -5,7 +5,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "BlogPost",
       "type": "object",
-      "description": "Represents a single blog post published on the Hair Zone Salon website, providing details about its content and metadata.",
+      "description": "Represents a single blog post published on the Unisex Premium Salon website, providing details about its content and metadata.",
       "properties": {
         "id": {
           "type": "string",

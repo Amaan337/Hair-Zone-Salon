@@ -4,8 +4,8 @@ import './globals.css';
 import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
-  title: 'Hair Zone Salon | Premium Hair Care & Styling',
-  description: 'Experience luxury hair services at Hair Zone Salon. From haircuts to precision coloring, we define premium grooming.',
+  title: 'Unisex Premium Salon | Premium Hair Care & Styling',
+  description: 'Experience luxury hair services at Unisex Premium Salon. From haircuts to precision coloring, we define premium grooming.',
 };
 
 export default function RootLayout({
