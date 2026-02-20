@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MapPin, Phone, Mail, Clock, Send } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, Send, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -22,6 +22,7 @@ export function Contact() {
     message: ""
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
 
   useEffect(() => {
     const observer = new IntersectionObserver((entries) => {
@@ -64,12 +65,10 @@ export function Contact() {
     // Save to Firestore using non-blocking update
     addDocumentNonBlocking(collection(db, "contactMessages"), messageData);
     
-    // Optimistic success feedback
-    toast({
-      title: "Message Sent!",
-      description: "Thank you for contacting us. We will get back to you shortly.",
-    });
+    // Set submitted state to show thank you message
+    setIsSubmitted(true);
     
+    // Reset form and submitting status
     setFormData({ name: "", email: "", message: "" });
     setIsSubmitting(false);
   };
@@ -124,44 +123,63 @@ export function Contact() {
               </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6 bg-white dark:bg-card p-8 rounded-3xl shadow-xl border border-primary/10">
-              <h4 className="text-2xl font-bold mb-6">Send Us A Message</h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Input 
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  placeholder="Full Name *" 
-                  className="h-12 border-secondary bg-secondary/20 dark:bg-secondary/5" 
-                  required
-                />
-                <Input 
-                  name="email"
-                  type="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="Email Address *" 
-                  className="h-12 border-secondary bg-secondary/20 dark:bg-secondary/5" 
-                  required
-                />
+            {isSubmitted ? (
+              <div className="bg-white dark:bg-card p-12 rounded-3xl shadow-xl border border-primary/10 text-center space-y-6 animate-in fade-in zoom-in duration-500">
+                <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto text-primary">
+                  <CheckCircle2 className="w-10 h-10" />
+                </div>
+                <div className="space-y-2">
+                  <h4 className="text-3xl font-bold">Thank You!</h4>
+                  <p className="text-muted-foreground text-lg">Your message has been sent successfully. We will get back to you shortly.</p>
+                </div>
+                <Button 
+                  variant="outline" 
+                  onClick={() => setIsSubmitted(false)}
+                  className="mt-4 border-primary text-primary hover:bg-primary hover:text-white"
+                >
+                  Send Another Message
+                </Button>
               </div>
-              <Textarea 
-                name="message"
-                value={formData.message}
-                onChange={handleChange}
-                placeholder="Your Message *" 
-                className="min-h-[150px] border-secondary bg-secondary/20 dark:bg-secondary/5" 
-                required
-              />
-              <Button 
-                type="submit" 
-                disabled={isSubmitting}
-                className="w-full bg-primary text-white font-bold h-14 rounded-xl hover:bg-primary/90 transition-all gold-glow gap-2"
-              >
-                {isSubmitting ? "Sending..." : "Send Message"}
-                <Send className="w-4 h-4" />
-              </Button>
-            </form>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-6 bg-white dark:bg-card p-8 rounded-3xl shadow-xl border border-primary/10">
+                <h4 className="text-2xl font-bold mb-6">Send Us A Message</h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <Input 
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    placeholder="Full Name *" 
+                    className="h-12 border-secondary bg-secondary/20 dark:bg-secondary/5" 
+                    required
+                  />
+                  <Input 
+                    name="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="Email Address *" 
+                    className="h-12 border-secondary bg-secondary/20 dark:bg-secondary/5" 
+                    required
+                  />
+                </div>
+                <Textarea 
+                  name="message"
+                  value={formData.message}
+                  onChange={handleChange}
+                  placeholder="Your Message *" 
+                  className="min-h-[150px] border-secondary bg-secondary/20 dark:bg-secondary/5" 
+                  required
+                />
+                <Button 
+                  type="submit" 
+                  disabled={isSubmitting}
+                  className="w-full bg-primary text-white font-bold h-14 rounded-xl hover:bg-primary/90 transition-all gold-glow gap-2"
+                >
+                  {isSubmitting ? "Sending..." : "Send Message"}
+                  <Send className="w-4 h-4" />
+                </Button>
+              </form>
+            )}
           </div>
 
           {/* Map Container */}
