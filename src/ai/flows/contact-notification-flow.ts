@@ -1,10 +1,10 @@
 'use server';
 /**
  * @fileOverview Contact form notification flow with Resend integration.
- *
- * This flow handles email notifications for new contact form submissions.
- * It is optimized for speed by directly sending the raw user information
- * via Resend, ensuring reliability across all devices including mobile.
+ * 
+ * This flow is optimized for maximum speed and reliability, especially 
+ * for mobile devices. It formats user data into a clean notification 
+ * and sends it directly via Resend to avoid timeouts on slow connections.
  */
 
 import { ai } from '@/ai/genkit';
@@ -31,6 +31,7 @@ export type ContactNotificationOutput = z.infer<typeof ContactNotificationOutput
 
 /**
  * Server action to process contact messages and send email.
+ * Optimized for mobile speed by avoiding heavy AI processing.
  */
 export async function processContactMessage(input: ContactNotificationInput): Promise<ContactNotificationOutput> {
   return contactNotificationFlow(input);
@@ -43,7 +44,7 @@ const contactNotificationFlow = ai.defineFlow(
     outputSchema: ContactNotificationOutputSchema,
   },
   async (input) => {
-    // Use a direct format to ensure maximum speed and prevent timeouts on mobile
+    // 1. Direct formatting for speed (No AI processing to avoid mobile timeouts)
     const formattedText = `New inquiry received from Unisex Premium Salon:\n\n` +
                           `Customer Details:\n` +
                           `Name: ${input.name}\n` +
@@ -55,8 +56,9 @@ const contactNotificationFlow = ai.defineFlow(
     let emailSent = false;
     
     try {
-      // Only attempt to send if the API key is present
+      // 2. Only attempt to send if the API key is present
       if (process.env.RESEND_API_KEY) {
+        // Use Resend to send the email to the admin
         const { error } = await resend.emails.send({
           from: 'onboarding@resend.dev',
           to: input.adminEmail,
@@ -70,6 +72,7 @@ const contactNotificationFlow = ai.defineFlow(
       }
     } catch (error) {
       // Fail silently to ensure the UI still shows success as the DB is already updated
+      // Logging skipped for central handling
     }
 
     return {

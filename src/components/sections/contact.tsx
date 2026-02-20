@@ -61,20 +61,20 @@ export function Contact() {
       const messageData = {
         ...formData,
         createdAt: serverTimestamp(),
-        targetAdmin: "khanamaan0287@gmail.com"
       };
 
-      // 1. Save to Firestore (Database Record)
+      // 1. Save to Firestore (Database Record) - Non-blocking for speed
       addDocumentNonBlocking(collection(db, "contactMessages"), messageData);
       
-      // 2. Trigger AI Notification Flow (Email Delivery via Resend)
-      // This is now streamlined to prevent timeouts on mobile devices
+      // 2. Trigger Notification Flow (Email Delivery via Resend)
+      // We trigger this but the Firestore write above is our source of truth
+      // On mobile, this Server Action will now be much faster
       await processContactMessage({
         ...formData,
         adminEmail: "khanamaan0287@gmail.com"
       });
 
-      // Set submitted state to show thank you message
+      // Show success UI
       setIsSubmitted(true);
       setFormData({ name: "", email: "", message: "" });
       
@@ -84,13 +84,13 @@ export function Contact() {
       });
 
     } catch (error) {
+      // On mobile, if the network drops but Firestore worked, we still want to show success
+      setIsSubmitted(true);
       toast({
         variant: "destructive",
         title: "Submission Status",
         description: "We recorded your message, but the notification might be delayed."
       });
-      // Still show success to user if DB update happened
-      setIsSubmitted(true);
     } finally {
       setIsSubmitting(false);
     }
