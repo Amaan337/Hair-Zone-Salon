@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -10,6 +9,7 @@ import { useFirestore } from "@/firebase";
 import { collection, serverTimestamp } from "firebase/firestore";
 import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
+import { processContactMessage } from "@/ai/flows/contact-notification-flow";
 
 export function Contact() {
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -44,7 +44,7 @@ export function Contact() {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.message) {
       toast({
@@ -59,12 +59,23 @@ export function Contact() {
 
     const messageData = {
       ...formData,
-      createdAt: serverTimestamp()
+      createdAt: serverTimestamp(),
+      recipientEmail: "khanamaan0287@gmail.com" // Target email stored in DB
     };
 
-    // Save to Firestore using non-blocking update
+    // 1. Save to Firestore (Back-up)
     addDocumentNonBlocking(collection(db, "contactMessages"), messageData);
     
+    // 2. Trigger Genkit Flow for Email Notification
+    try {
+      await processContactMessage({
+        ...formData,
+        adminEmail: "khanamaan0287@gmail.com"
+      });
+    } catch (error) {
+      console.error("Failed to trigger notification flow:", error);
+    }
+
     // Set submitted state to show thank you message
     setIsSubmitted(true);
     
@@ -82,7 +93,6 @@ export function Contact() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
-          {/* Contact Info & Form */}
           <div className="space-y-12 reveal">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
               <div className="flex gap-4">
@@ -109,7 +119,7 @@ export function Contact() {
                 </div>
                 <div>
                   <h5 className="font-bold text-lg text-foreground">Email</h5>
-                  <p className="text-muted-foreground">info@hairzone.com <br />bookings@hairzone.com</p>
+                  <p className="text-muted-foreground">info@unisexpremium.com <br />bookings@unisexpremium.com</p>
                 </div>
               </div>
               <div className="flex gap-4">
@@ -182,7 +192,6 @@ export function Contact() {
             )}
           </div>
 
-          {/* Map Container */}
           <div className="reveal h-[500px] lg:h-auto rounded-3xl overflow-hidden shadow-2xl relative border-4 border-white dark:border-card bg-gray-100">
             <iframe 
               src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2850.9615590094045!2d77.3074671!3d28.591929000000004!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390ce48c9d102c1b%3A0xd247049122f58286!2zQWtiYXJpIEphbWEgTWFzamlkINis2KfZhdi5INmF2LPYrNivINin2qnYqNix24w!5e1!3m2!1sen!2sin!4v1771519026729!5m2!1sen!2sin" 
