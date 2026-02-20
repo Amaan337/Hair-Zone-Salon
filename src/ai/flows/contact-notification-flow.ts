@@ -10,6 +10,7 @@ import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import { Resend } from 'resend';
 
+// Initialize Resend with the API Key from environment variables
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 const ContactNotificationInputSchema = z.object({
@@ -23,6 +24,7 @@ export type ContactNotificationInput = z.infer<typeof ContactNotificationInputSc
 const ContactNotificationOutputSchema = z.object({
   status: z.string(),
   formattedNotification: z.string(),
+  emailSent: z.boolean(),
 });
 export type ContactNotificationOutput = z.infer<typeof ContactNotificationOutputSchema>;
 
@@ -60,29 +62,43 @@ const contactNotificationFlow = ai.defineFlow(
   },
   async (input) => {
     // 1. Generate formatted notification using Gemini
-    const { output } = await notificationPrompt(input);
-    const formattedText = output || `New inquiry from ${input.name} (${input.email}): ${input.message}`;
+    let formattedText = "";
+    try {
+      const { output } = await notificationPrompt(input);
+      formattedText = output || `New inquiry from ${input.name} (${input.email}): ${input.message}`;
+    } catch (e) {
+      console.error('[Genkit] AI Formatting failed:', e);
+      formattedText = `New inquiry from ${input.name} (${input.email}): ${input.message}`;
+    }
 
     // 2. Send email via Resend
+    let emailSent = false;
     try {
       if (!process.env.RESEND_API_KEY) {
-        console.warn('RESEND_API_KEY is missing in .env file.');
+        console.error('[Resend] API Key is missing in .env file.');
       } else {
-        await resend.emails.send({
-          from: 'Salon Notification <onboarding@resend.dev>',
+        const { data, error } = await resend.emails.send({
+          from: 'onboarding@resend.dev',
           to: input.adminEmail,
           subject: `New Customer Inquiry: ${input.name}`,
           text: formattedText,
         });
-        console.log(`[Notification System] Email sent successfully to: ${input.adminEmail}`);
+
+        if (error) {
+          console.error('[Resend] Error sending email:', error);
+        } else {
+          console.log(`[Resend] Email sent successfully! ID: ${data?.id}`);
+          emailSent = true;
+        }
       }
     } catch (error) {
-      console.error('[Notification System] Error sending email:', error);
+      console.error('[Resend] Unexpected error:', error);
     }
 
     return {
       status: 'success',
       formattedNotification: formattedText,
+      emailSent,
     };
   }
 );
