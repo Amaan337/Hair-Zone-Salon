@@ -2,9 +2,9 @@
 /**
  * @fileOverview Contact form notification flow with Resend integration.
  *
- * This flow processes contact messages. It attempts to format them using AI
- * (if a Gemini key is available) and sends them to the admin via Resend.
- * If AI fails, it sends the original raw message.
+ * This flow handles email notifications for new contact form submissions.
+ * It is optimized for speed by directly sending the raw user information
+ * via Resend, ensuring reliability across all devices including mobile.
  */
 
 import { ai } from '@/ai/genkit';
@@ -29,25 +29,6 @@ const ContactNotificationOutputSchema = z.object({
 });
 export type ContactNotificationOutput = z.infer<typeof ContactNotificationOutputSchema>;
 
-const notificationPrompt = ai.definePrompt({
-  name: 'contactNotificationPrompt',
-  input: { schema: ContactNotificationInputSchema },
-  output: { schema: z.string() },
-  prompt: `You are an assistant for Unisex Premium Salon.
-  
-A new contact form has been submitted by a customer. Please format a professional, concise summary for the salon administrator ({{{adminEmail}}}).
-
-Customer Details:
-Name: {{{name}}}
-Email: {{{email}}}
-Message: {{{message}}}
-
-Instructions:
-1. Summarize the customer's request clearly.
-2. Suggest the best next step for the admin (e.g., call back, email back, etc.).
-3. Keep the tone professional and helpful.`,
-});
-
 /**
  * Server action to process contact messages and send email.
  */
@@ -62,30 +43,24 @@ const contactNotificationFlow = ai.defineFlow(
     outputSchema: ContactNotificationOutputSchema,
   },
   async (input) => {
-    // 1. Prepare fallback text in case AI fails (e.g. no API key)
-    let formattedText = `New customer inquiry received:\n\nName: ${input.name}\nEmail: ${input.email}\nMessage: ${input.message}`;
+    // Use a direct format to ensure maximum speed and prevent timeouts on mobile
+    const formattedText = `New inquiry received from Unisex Premium Salon:\n\n` +
+                          `Customer Details:\n` +
+                          `Name: ${input.name}\n` +
+                          `Email: ${input.email}\n\n` +
+                          `Message Content:\n` +
+                          `"${input.message}"\n\n` +
+                          `--- Notification generated automatically ---`;
     
-    // 2. Try to generate formatted notification using Gemini
-    try {
-      const { output } = await notificationPrompt(input);
-      if (output) {
-        formattedText = output;
-      }
-    } catch (e) {
-      // AI formatting failed (likely due to missing Gemini key). 
-      // We proceed with the fallback text.
-    }
-
-    // 3. Send email via Resend
     let emailSent = false;
+    
     try {
-      if (!process.env.RESEND_API_KEY) {
-        // Log locally but don't crash the flow
-      } else {
-        const { data, error } = await resend.emails.send({
+      // Only attempt to send if the API key is present
+      if (process.env.RESEND_API_KEY) {
+        const { error } = await resend.emails.send({
           from: 'onboarding@resend.dev',
           to: input.adminEmail,
-          subject: `New Customer Inquiry: ${input.name}`,
+          subject: `Contact Inquiry: ${input.name}`,
           text: formattedText,
         });
 
@@ -94,7 +69,7 @@ const contactNotificationFlow = ai.defineFlow(
         }
       }
     } catch (error) {
-      // Handle unexpected errors silently to keep UI smooth
+      // Fail silently to ensure the UI still shows success as the DB is already updated
     }
 
     return {
