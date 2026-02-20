@@ -1,7 +1,44 @@
 
-import { Scissors, Instagram, Facebook, Twitter, Youtube } from "lucide-react";
+'use client';
+
+import React, { useState } from "react";
+import { Scissors, Instagram, Facebook, Twitter, Youtube, CheckCircle2 } from "lucide-react";
+import { useFirestore } from "@/firebase";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export function Footer() {
+  const [email, setEmail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubscribed, setIsSubscribed] = useState(false);
+  const db = useFirestore();
+
+  const handleSubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !db) return;
+
+    setIsSubmitting(true);
+    const subData = {
+      email,
+      subscribedAt: serverTimestamp(),
+    };
+
+    try {
+      await addDoc(collection(db, "newsletterSubscriptions"), subData);
+      setIsSubscribed(true);
+      setEmail("");
+    } catch (error) {
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
+        path: 'newsletterSubscriptions',
+        operation: 'create',
+        requestResourceData: subData,
+      }));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <footer className="bg-black text-white pt-20 pb-10 px-6 border-t border-white/10">
       <div className="max-w-7xl mx-auto">
@@ -49,17 +86,36 @@ export function Footer() {
 
           <div>
             <h5 className="text-xl font-bold mb-6 text-primary">Newsletter</h5>
-            <p className="text-gray-400 mb-6">Subscribe to get special offers and grooming tips directly to your inbox.</p>
-            <form className="space-y-3">
-              <input 
-                type="email" 
-                placeholder="Your email address" 
-                className="w-full bg-white/5 border border-white/10 rounded-lg p-3 outline-none focus:border-primary transition-colors text-white"
-              />
-              <button className="w-full bg-primary text-white font-bold py-3 rounded-lg hover:bg-primary/90 transition-all">
-                Subscribe Now
-              </button>
-            </form>
+            {isSubscribed ? (
+              <div className="space-y-4 animate-in fade-in slide-in-from-top-4 duration-500">
+                <div className="flex items-center gap-2 text-primary">
+                  <CheckCircle2 className="w-6 h-6" />
+                  <h6 className="text-lg font-bold">Subscribed!</h6>
+                </div>
+                <p className="text-gray-400">Thank you for joining our community. You'll receive our premium updates soon.</p>
+              </div>
+            ) : (
+              <>
+                <p className="text-gray-400 mb-6">Subscribe to get special offers and grooming tips directly to your inbox.</p>
+                <form onSubmit={handleSubscribe} className="space-y-3">
+                  <input 
+                    type="email" 
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Your email address" 
+                    required
+                    className="w-full bg-white/5 border border-white/10 rounded-lg p-3 outline-none focus:border-primary transition-colors text-white"
+                  />
+                  <button 
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="w-full bg-primary text-white font-bold py-3 rounded-lg hover:bg-primary/90 transition-all disabled:opacity-50"
+                  >
+                    {isSubmitting ? "Subscribing..." : "Subscribe Now"}
+                  </button>
+                </form>
+              </>
+            )}
           </div>
         </div>
 

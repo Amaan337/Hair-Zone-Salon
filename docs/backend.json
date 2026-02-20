@@ -113,6 +113,27 @@
         "email",
         "message"
       ]
+    },
+    "NewsletterSubscription": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "NewsletterSubscription",
+      "type": "object",
+      "description": "Stores email addresses of users who subscribed to the newsletter.",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The email address of the subscriber."
+        },
+        "subscribedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp of when the subscription occurred."
+        }
+      },
+      "required": [
+        "email"
+      ]
     }
   },
   "auth": {
@@ -151,6 +172,22 @@
             {
               "name": "messageId",
               "description": "The unique identifier for a specific contact message."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/newsletterSubscriptions/{subId}",
+        "definition": {
+          "entityName": "NewsletterSubscription",
+          "schema": {
+            "$ref": "#/backend/entities/NewsletterSubscription"
+          },
+          "description": "Stores newsletter signups.",
+          "params": [
+            {
+              "name": "subId",
+              "description": "Unique ID for the subscription."
             }
           ]
         }

@@ -17,6 +17,11 @@ service cloud.firestore {
       allow read: if isSignedIn();
     }
 
+    match /newsletterSubscriptions/{subId} {
+      allow create: if true;
+      allow read: if isSignedIn();
+    }
+
     match /tags/{tagId} {
       allow get, list: if true;
       allow write: if isSignedIn();
