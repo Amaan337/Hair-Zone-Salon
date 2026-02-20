@@ -109,9 +109,11 @@ export function Navbar() {
               {theme === "light" ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
             </Button>
             
-            <Button className="gold-glow hover:scale-105 transition-all">
-              Book Now
-            </Button>
+            <Link href="/#contact">
+              <Button className="gold-glow hover:scale-105 transition-all">
+                Book Now
+              </Button>
+            </Link>
           </div>
         </div>
 
@@ -154,7 +156,9 @@ export function Navbar() {
                 {item.name}
               </Link>
             ))}
-            <Button className="w-full">Book Appointment</Button>
+            <Link href="/#contact" onClick={() => setIsMobileMenuOpen(false)}>
+              <Button className="w-full">Book Appointment</Button>
+            </Link>
           </div>
         </div>
       )}
