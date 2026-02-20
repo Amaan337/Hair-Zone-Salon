@@ -43,7 +43,7 @@ export function Contact() {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.message) {
       toast({
@@ -61,24 +61,17 @@ export function Contact() {
       createdAt: serverTimestamp()
     };
 
-    try {
-      addDocumentNonBlocking(collection(db, "contactMessages"), messageData);
-      
-      toast({
-        title: "Message Sent!",
-        description: "Thank you for contacting us. We will get back to you shortly.",
-      });
-      
-      setFormData({ name: "", email: "", message: "" });
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Something went wrong. Please try again later."
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
+    // Save to Firestore using non-blocking update
+    addDocumentNonBlocking(collection(db, "contactMessages"), messageData);
+    
+    // Optimistic success feedback
+    toast({
+      title: "Message Sent!",
+      description: "Thank you for contacting us. We will get back to you shortly.",
+    });
+    
+    setFormData({ name: "", email: "", message: "" });
+    setIsSubmitting(false);
   };
 
   return (
