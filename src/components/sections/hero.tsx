@@ -1,5 +1,6 @@
 
 import Image from "next/image";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 
@@ -40,12 +41,16 @@ export function Hero() {
         </div>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-300">
-          <Button size="lg" className="px-10 h-14 text-lg gold-glow hover:bg-primary/90 transition-all rounded-full">
-            Book Appointment
-          </Button>
-          <Button size="lg" variant="outline" className="px-10 h-14 text-lg text-white border-white/30 hover:bg-white/10 rounded-full bg-transparent">
-            Our Services
-          </Button>
+          <Link href="#contact">
+            <Button size="lg" className="px-10 h-14 text-lg gold-glow hover:bg-primary/90 transition-all rounded-full">
+              Book Appointment
+            </Button>
+          </Link>
+          <Link href="#services">
+            <Button size="lg" variant="outline" className="px-10 h-14 text-lg text-white border-white/30 hover:bg-white/10 rounded-full bg-transparent">
+              Our Services
+            </Button>
+          </Link>
         </div>
       </div>
 
