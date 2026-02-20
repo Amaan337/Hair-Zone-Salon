@@ -23,6 +23,18 @@ export default function BlogListingPage() {
 
   const { data: posts, isLoading } = useCollection(blogQuery);
 
+  const formatDate = (date: any) => {
+    if (!date) return 'Recently';
+    if (date.seconds) {
+      return format(new Date(date.seconds * 1000), 'MMM dd, yyyy');
+    }
+    try {
+      return format(new Date(date), 'MMM dd, yyyy');
+    } catch (e) {
+      return 'Recently';
+    }
+  };
+
   return (
     <main className="min-h-screen bg-background">
       <Navbar />
@@ -65,7 +77,7 @@ export default function BlogListingPage() {
                     <div className="flex items-center gap-4 text-xs text-muted-foreground font-medium uppercase tracking-wider">
                       <span className="flex items-center gap-1">
                         <Calendar className="w-3 h-3" />
-                        {post.publishDate ? format(new Date(post.publishDate), 'MMM dd, yyyy') : 'Recently'}
+                        {formatDate(post.publishDate)}
                       </span>
                       <span className="flex items-center gap-1">
                         <User className="w-3 h-3" />
@@ -93,9 +105,6 @@ export default function BlogListingPage() {
                 <Calendar className="w-10 h-10 text-muted-foreground" />
               </div>
               <p className="text-xl text-muted-foreground">No blog posts found yet. Check back soon!</p>
-              <Link href="/blog/admin">
-                <Button>Go to Admin</Button>
-              </Link>
             </div>
           )}
         </div>

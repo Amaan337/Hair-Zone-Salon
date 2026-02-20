@@ -25,6 +25,18 @@ export default function BlogPostDetail() {
 
   const { data: post, isLoading } = useDoc(postRef);
 
+  const formatDate = (date: any) => {
+    if (!date) return 'Recently';
+    if (date.seconds) {
+      return format(new Date(date.seconds * 1000), 'MMMM dd, yyyy');
+    }
+    try {
+      return format(new Date(date), 'MMMM dd, yyyy');
+    } catch (e) {
+      return 'Recently';
+    }
+  };
+
   if (isLoading) {
     return (
       <main className="min-h-screen bg-background">
@@ -74,7 +86,7 @@ export default function BlogPostDetail() {
             <div className="flex items-center gap-4 text-sm text-primary font-semibold uppercase tracking-widest">
               <span className="flex items-center gap-1">
                 <Calendar className="w-4 h-4" />
-                {post.publishDate ? format(new Date(post.publishDate), 'MMMM dd, yyyy') : 'Recently'}
+                {formatDate(post.publishDate)}
               </span>
               <span className="flex items-center gap-1">
                 <User className="w-4 h-4" />
