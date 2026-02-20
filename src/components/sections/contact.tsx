@@ -67,15 +67,14 @@ export function Contact() {
       // 1. Save to Firestore (Database Record)
       addDocumentNonBlocking(collection(db, "contactMessages"), messageData);
       
-      // 2. Trigger AI Notification Flow (Email Delivery)
-      // We wrap this in a try-catch to ensure UI state updates even if Resend has a delay
+      // 2. Trigger AI Notification Flow (Email Delivery via Resend)
       try {
         await processContactMessage({
           ...formData,
           adminEmail: "khanamaan0287@gmail.com"
         });
       } catch (aiError) {
-        console.warn("AI Notification failed but database was updated:", aiError);
+        console.warn("Notification delivery failed but database was updated:", aiError);
       }
 
       // Set submitted state to show thank you message
@@ -155,7 +154,7 @@ export function Contact() {
                 </div>
                 <div className="space-y-2">
                   <h4 className="text-3xl font-bold text-foreground">Message Sent!</h4>
-                  <p className="text-muted-foreground text-lg">Thank you for contacting us. We have sent your details to <strong>khanamaan0287@gmail.com</strong> and our team will get back to you shortly.</p>
+                  <p className="text-muted-foreground text-lg">Thank you for contacting us. Your message has been received, and our team will get back to you shortly.</p>
                 </div>
                 <Button 
                   variant="outline" 
