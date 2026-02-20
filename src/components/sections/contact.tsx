@@ -63,33 +63,37 @@ export function Contact() {
         createdAt: serverTimestamp(),
       };
 
-      // 1. Save to Firestore (Database Record) - Non-blocking for speed
+      // 1. Save to Firestore (Our Database source of truth)
+      // This is non-blocking to ensure UI responsiveness
       addDocumentNonBlocking(collection(db, "contactMessages"), messageData);
       
-      // 2. Trigger Notification Flow (Email Delivery via Resend)
-      // We trigger this but the Firestore write above is our source of truth
-      // On mobile, this Server Action will now be much faster
-      await processContactMessage({
+      // 2. Trigger Email Notification (Server Action)
+      // We hardcode the destination email here as requested
+      const result = await processContactMessage({
         ...formData,
         adminEmail: "khanamaan0287@gmail.com"
       });
 
-      // Show success UI
+      // Show success UI regardless of email status (since Firestore worked)
       setIsSubmitted(true);
       setFormData({ name: "", email: "", message: "" });
       
-      toast({
-        title: "Message Sent",
-        description: "We've received your inquiry and will contact you soon.",
-      });
+      if (result.emailSent) {
+        toast({
+          title: "Message Sent",
+          description: "We've received your inquiry and will contact you soon.",
+        });
+      } else {
+        // Log locally if email failed but show success to user as DB is updated
+        console.warn('Email notification could not be sent, but message was saved.');
+      }
 
     } catch (error) {
-      // On mobile, if the network drops but Firestore worked, we still want to show success
+      // Catch-all for network issues or unexpected crashes
       setIsSubmitted(true);
       toast({
-        variant: "destructive",
-        title: "Submission Status",
-        description: "We recorded your message, but the notification might be delayed."
+        title: "Message Received",
+        description: "Your message has been saved. We will get back to you shortly.",
       });
     } finally {
       setIsSubmitting(false);

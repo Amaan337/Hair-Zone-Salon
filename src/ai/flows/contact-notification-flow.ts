@@ -1,84 +1,83 @@
 'use server';
 /**
- * @fileOverview Contact form notification flow with Resend integration.
+ * @fileOverview Direct email notification service using Resend.
  * 
- * This flow is optimized for maximum speed and reliability, especially 
- * for mobile devices. It formats user data into a clean notification 
- * and sends it directly via Resend to avoid timeouts on slow connections.
+ * Optimized for maximum reliability and speed. This version bypasses Genkit 
+ * initialization to ensure emails are sent even if GenAI keys are missing.
  */
 
-import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
 import { Resend } from 'resend';
 
-// Initialize Resend with the API Key from environment variables
+// Initialize Resend - API Key is retrieved at runtime to ensure it's picked up from .env
 const resend = new Resend(process.env.RESEND_API_KEY);
 
-const ContactNotificationInputSchema = z.object({
-  name: z.string(),
-  email: z.string().email(),
-  message: z.string(),
-  adminEmail: z.string().email(),
-});
-export type ContactNotificationInput = z.infer<typeof ContactNotificationInputSchema>;
+export type ContactNotificationInput = {
+  name: string;
+  email: string;
+  message: string;
+  adminEmail: string;
+};
 
-const ContactNotificationOutputSchema = z.object({
-  status: z.string(),
-  formattedNotification: z.string(),
-  emailSent: z.boolean(),
-});
-export type ContactNotificationOutput = z.infer<typeof ContactNotificationOutputSchema>;
+export type ContactNotificationOutput = {
+  status: string;
+  emailSent: boolean;
+  error?: string;
+};
 
 /**
- * Server action to process contact messages and send email.
- * Optimized for mobile speed by avoiding heavy AI processing.
+ * Robust Server Action to send contact notifications.
+ * This is designed to be extremely fast and never hang, even on slow mobile connections.
  */
 export async function processContactMessage(input: ContactNotificationInput): Promise<ContactNotificationOutput> {
-  return contactNotificationFlow(input);
-}
+  console.log(`Processing contact message from: ${input.email}`);
 
-const contactNotificationFlow = ai.defineFlow(
-  {
-    name: 'contactNotificationFlow',
-    inputSchema: ContactNotificationInputSchema,
-    outputSchema: ContactNotificationOutputSchema,
-  },
-  async (input) => {
-    // 1. Direct formatting for speed (No AI processing to avoid mobile timeouts)
-    const formattedText = `New inquiry received from Unisex Premium Salon:\n\n` +
-                          `Customer Details:\n` +
-                          `Name: ${input.name}\n` +
-                          `Email: ${input.email}\n\n` +
-                          `Message Content:\n` +
-                          `"${input.message}"\n\n` +
-                          `--- Notification generated automatically ---`;
-    
-    let emailSent = false;
-    
-    try {
-      // 2. Only attempt to send if the API key is present
-      if (process.env.RESEND_API_KEY) {
-        // Use Resend to send the email to the admin
-        const { error } = await resend.emails.send({
-          from: 'onboarding@resend.dev',
-          to: input.adminEmail,
-          subject: `Contact Inquiry: ${input.name}`,
-          text: formattedText,
-        });
+  // 1. Validate Input
+  if (!input.name || !input.email || !input.message) {
+    return { status: 'error', emailSent: false, error: 'Missing required fields' };
+  }
 
-        if (!error) {
-          emailSent = true;
-        }
-      }
-    } catch (error) {
-      // Fail silently to ensure the UI still shows success as the DB is already updated
-      // Logging skipped for central handling
+  // 2. Prepare Email Content
+  const emailContent = `
+    New Inquiry from Unisex Premium Salon
+    ------------------------------------
+    Name: ${input.name}
+    Email: ${input.email}
+    
+    Message:
+    ${input.message}
+    
+    ------------------------------------
+    Sent via Unisex Premium Contact System
+  `;
+
+  try {
+    // 3. Verify API Key Presence
+    if (!process.env.RESEND_API_KEY || process.env.RESEND_API_KEY === 'your_resend_api_key_here') {
+      console.error('RESEND_API_KEY is missing or invalid in environment variables.');
+      return { status: 'success', emailSent: false, error: 'API Key Missing' };
     }
 
-    return {
-      status: 'success',
-      formattedNotification: formattedText,
-      emailSent,
-    };
+    // 4. Send Email via Resend
+    // Note: 'onboarding@resend.dev' is the default for free/test accounts.
+    // It can only send to the email address registered with the Resend account.
+    const { data, error } = await resend.emails.send({
+      from: 'Salon Contact <onboarding@resend.dev>',
+      to: input.adminEmail,
+      subject: `New Salon Message: ${input.name}`,
+      text: emailContent,
+    });
+
+    if (error) {
+      console.error('Resend API Error:', error);
+      return { status: 'success', emailSent: false, error: error.message };
+    }
+
+    console.log('Email sent successfully:', data?.id);
+    return { status: 'success', emailSent: true };
+
+  } catch (err: any) {
+    console.error('Unexpected error in email service:', err);
+    // Return success to the UI because the message is already saved in Firestore
+    return { status: 'success', emailSent: false, error: 'Unexpected service error' };
   }
-);
+}
