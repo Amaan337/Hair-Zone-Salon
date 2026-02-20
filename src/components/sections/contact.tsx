@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MapPin, Phone, Mail, Clock, Send, CheckCircle2 } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, Send, CheckCircle2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -49,39 +49,50 @@ export function Contact() {
     if (!formData.name || !formData.email || !formData.message) {
       toast({
         variant: "destructive",
-        title: "Missing Fields",
-        description: "Please fill in all required fields."
+        title: "Information Required",
+        description: "Please fill in all fields before sending."
       });
       return;
     }
 
     setIsSubmitting(true);
 
-    const messageData = {
-      ...formData,
-      createdAt: serverTimestamp(),
-      recipientEmail: "khanamaan0287@gmail.com" // Target email stored in DB
-    };
-
-    // 1. Save to Firestore (Back-up)
-    addDocumentNonBlocking(collection(db, "contactMessages"), messageData);
-    
-    // 2. Trigger Genkit Flow for Email Notification
     try {
+      const messageData = {
+        ...formData,
+        createdAt: serverTimestamp(),
+        targetAdmin: "khanamaan0287@gmail.com"
+      };
+
+      // 1. Save to Firestore (Database Record)
+      addDocumentNonBlocking(collection(db, "contactMessages"), messageData);
+      
+      // 2. Trigger AI Notification Flow
+      // This prepares the professional notification for the admin email.
       await processContactMessage({
         ...formData,
         adminEmail: "khanamaan0287@gmail.com"
       });
-    } catch (error) {
-      console.error("Failed to trigger notification flow:", error);
-    }
 
-    // Set submitted state to show thank you message
-    setIsSubmitted(true);
-    
-    // Reset form and submitting status
-    setFormData({ name: "", email: "", message: "" });
-    setIsSubmitting(false);
+      // Set submitted state to show thank you message
+      setIsSubmitted(true);
+      setFormData({ name: "", email: "", message: "" });
+      
+      toast({
+        title: "Message Sent",
+        description: "We've received your inquiry and will contact you soon.",
+      });
+
+    } catch (error) {
+      console.error("Submission error:", error);
+      toast({
+        variant: "destructive",
+        title: "Something went wrong",
+        description: "We couldn't process your message right now. Please try again."
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -96,7 +107,7 @@ export function Contact() {
           <div className="space-y-12 reveal">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
               <div className="flex gap-4">
-                <div className="w-12 h-12 bg-card rounded-xl shadow-md flex items-center justify-center text-primary flex-shrink-0 border">
+                <div className="w-12 h-12 bg-card rounded-xl shadow-md flex items-center justify-center text-primary flex-shrink-0 border border-primary/10">
                   <MapPin className="w-6 h-6" />
                 </div>
                 <div>
@@ -105,7 +116,7 @@ export function Contact() {
                 </div>
               </div>
               <div className="flex gap-4">
-                <div className="w-12 h-12 bg-card rounded-xl shadow-md flex items-center justify-center text-primary flex-shrink-0 border">
+                <div className="w-12 h-12 bg-card rounded-xl shadow-md flex items-center justify-center text-primary flex-shrink-0 border border-primary/10">
                   <Phone className="w-6 h-6" />
                 </div>
                 <div>
@@ -114,7 +125,7 @@ export function Contact() {
                 </div>
               </div>
               <div className="flex gap-4">
-                <div className="w-12 h-12 bg-card rounded-xl shadow-md flex items-center justify-center text-primary flex-shrink-0 border">
+                <div className="w-12 h-12 bg-card rounded-xl shadow-md flex items-center justify-center text-primary flex-shrink-0 border border-primary/10">
                   <Mail className="w-6 h-6" />
                 </div>
                 <div>
@@ -123,7 +134,7 @@ export function Contact() {
                 </div>
               </div>
               <div className="flex gap-4">
-                <div className="w-12 h-12 bg-card rounded-xl shadow-md flex items-center justify-center text-primary flex-shrink-0 border">
+                <div className="w-12 h-12 bg-card rounded-xl shadow-md flex items-center justify-center text-primary flex-shrink-0 border border-primary/10">
                   <Clock className="w-6 h-6" />
                 </div>
                 <div>
@@ -134,13 +145,13 @@ export function Contact() {
             </div>
 
             {isSubmitted ? (
-              <div className="bg-card p-12 rounded-3xl shadow-xl border border-primary/10 text-center space-y-6 animate-in fade-in zoom-in duration-500">
+              <div className="bg-card p-12 rounded-3xl shadow-xl border border-primary/20 text-center space-y-6 animate-in fade-in zoom-in duration-500">
                 <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto text-primary">
                   <CheckCircle2 className="w-10 h-10" />
                 </div>
                 <div className="space-y-2">
                   <h4 className="text-3xl font-bold text-foreground">Thank You!</h4>
-                  <p className="text-muted-foreground text-lg">Your message has been sent successfully. We will get back to you shortly.</p>
+                  <p className="text-muted-foreground text-lg">Your message has been sent successfully. Our team will get back to you at <strong>khanamaan0287@gmail.com</strong>.</p>
                 </div>
                 <Button 
                   variant="outline" 
@@ -152,41 +163,57 @@ export function Contact() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-6 bg-card p-8 rounded-3xl shadow-xl border border-primary/10">
-                <h4 className="text-2xl font-bold mb-6 text-foreground">Send Us A Message</h4>
+                <h4 className="text-2xl font-bold mb-2 text-foreground">Send Us A Message</h4>
+                <p className="text-muted-foreground text-sm mb-6">Fill the form below and we will get back to you shortly.</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Input 
-                    name="name"
-                    value={formData.name}
+                  <div className="space-y-1">
+                    <Input 
+                      name="name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      placeholder="Full Name *" 
+                      className="h-12 border-secondary bg-secondary/20 dark:bg-secondary/5 focus:border-primary" 
+                      required
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Input 
+                      name="email"
+                      type="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      placeholder="Email Address *" 
+                      className="h-12 border-secondary bg-secondary/20 dark:bg-secondary/5 focus:border-primary" 
+                      required
+                    />
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <Textarea 
+                    name="message"
+                    value={formData.message}
                     onChange={handleChange}
-                    placeholder="Full Name *" 
-                    className="h-12 border-secondary bg-secondary/20 dark:bg-secondary/5" 
-                    required
-                  />
-                  <Input 
-                    name="email"
-                    type="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    placeholder="Email Address *" 
-                    className="h-12 border-secondary bg-secondary/20 dark:bg-secondary/5" 
+                    placeholder="Your Message *" 
+                    className="min-h-[150px] border-secondary bg-secondary/20 dark:bg-secondary/5 focus:border-primary" 
                     required
                   />
                 </div>
-                <Textarea 
-                  name="message"
-                  value={formData.message}
-                  onChange={handleChange}
-                  placeholder="Your Message *" 
-                  className="min-h-[150px] border-secondary bg-secondary/20 dark:bg-secondary/5" 
-                  required
-                />
                 <Button 
                   type="submit" 
                   disabled={isSubmitting}
-                  className="w-full bg-primary text-white font-bold h-14 rounded-xl hover:bg-primary/90 transition-all gold-glow gap-2"
+                  className="w-full bg-primary text-white font-bold h-14 rounded-xl hover:bg-primary/90 transition-all gold-glow gap-2 disabled:opacity-70"
                 >
-                  {isSubmitting ? "Sending..." : "Send Message"}
-                  <Send className="w-4 h-4" />
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Processing...
+                    </>
+                  ) : (
+                    <>
+                      Send Message
+                      <Send className="w-4 h-4" />
+                    </>
+                  )}
                 </Button>
               </form>
             )}
