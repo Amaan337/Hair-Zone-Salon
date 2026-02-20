@@ -49,7 +49,7 @@ export function About() {
           <div className="absolute -top-10 -left-10 w-40 h-40 bg-primary/10 rounded-full blur-3xl" />
           <div className="absolute -bottom-10 -right-10 w-60 h-60 bg-accent rounded-full -z-0" />
           
-          <div className="absolute -bottom-6 -left-6 bg-white p-6 rounded-2xl shadow-xl z-20 hidden md:block border-l-4 border-primary">
+          <div className="absolute -bottom-6 -left-6 bg-white dark:bg-card p-6 rounded-2xl shadow-xl z-20 hidden md:block border-l-4 border-primary">
             <p className="text-4xl font-bold text-primary">15+</p>
             <p className="text-sm text-muted-foreground font-medium">Years of Excellence</p>
           </div>
@@ -59,7 +59,7 @@ export function About() {
         <div className="space-y-8 reveal">
           <div className="space-y-4">
             <h2 className="text-primary font-semibold tracking-widest uppercase text-sm">About Unisex Premium</h2>
-            <h3 className="text-4xl md:text-5xl font-bold text-black leading-tight">Mastering The Art Of <span className="text-primary">Grooming</span> Since 2008</h3>
+            <h3 className="text-4xl md:text-5xl font-bold text-foreground leading-tight">Mastering The Art Of <span className="text-primary">Grooming</span> Since 2008</h3>
             <p className="text-lg text-muted-foreground leading-relaxed">
               At Unisex Premium Salon, we believe that every individual has a unique style waiting to be discovered. Our mission is to provide an unparalleled experience that combines modern techniques with classic hospitality.
             </p>
@@ -76,16 +76,16 @@ export function About() {
             ].map((item, i) => (
               <div key={i} className="flex items-center gap-3">
                 <CheckCircle2 className="text-primary h-5 w-5 flex-shrink-0" />
-                <span className="font-medium text-gray-700">{item}</span>
+                <span className="font-medium text-foreground">{item}</span>
               </div>
             ))}
           </div>
 
           <div className="pt-4">
-            <p className="italic text-gray-500 border-l-2 border-primary pl-4 py-2">
+            <p className="italic text-muted-foreground border-l-2 border-primary pl-4 py-2">
               "We don't just transform your hair; we transform how you see yourself."
               <br />
-              <span className="font-bold text-black not-italic mt-2 block">— Marco Rossi, Founder</span>
+              <span className="font-bold text-foreground not-italic mt-2 block">— Marco Rossi, Founder</span>
             </p>
           </div>
         </div>

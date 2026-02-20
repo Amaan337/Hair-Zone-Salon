@@ -61,7 +61,7 @@ export function Services() {
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-16 space-y-4 reveal">
           <h2 className="text-primary font-semibold tracking-widest uppercase text-sm">Experience Excellence</h2>
-          <h3 className="text-4xl md:text-5xl font-bold text-black">Our Premium Services</h3>
+          <h3 className="text-4xl md:text-5xl font-bold text-foreground">Our Premium Services</h3>
           <p className="text-muted-foreground max-w-2xl mx-auto">
             We provide a wide range of premium grooming services designed to make you look and feel your absolute best.
           </p>
@@ -69,7 +69,7 @@ export function Services() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {services.map((service, i) => (
-            <Card key={i} className="reveal border-none shadow-lg hover:shadow-2xl transition-all duration-500 group overflow-hidden bg-white rounded-2xl">
+            <Card key={i} className="reveal border-none shadow-lg hover:shadow-2xl transition-all duration-500 group overflow-hidden bg-card rounded-2xl">
               <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
                 <service.icon className="w-24 h-24 text-primary" />
               </div>
@@ -77,7 +77,7 @@ export function Services() {
                 <div className="w-14 h-14 bg-accent flex items-center justify-center rounded-xl text-primary group-hover:bg-primary group-hover:text-white transition-colors duration-500">
                   <service.icon className="w-7 h-7" />
                 </div>
-                <CardTitle className="text-2xl font-bold">{service.title}</CardTitle>
+                <CardTitle className="text-2xl font-bold text-foreground">{service.title}</CardTitle>
                 <CardDescription className="text-base text-muted-foreground leading-relaxed">
                   {service.desc}
                 </CardDescription>

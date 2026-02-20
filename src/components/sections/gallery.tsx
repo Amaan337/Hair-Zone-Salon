@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -29,7 +30,7 @@ export function Gallery() {
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-16 space-y-4 reveal">
           <h2 className="text-primary font-semibold tracking-widest uppercase text-sm">Portfolio</h2>
-          <h3 className="text-4xl md:text-5xl font-bold text-black">Our Style Gallery</h3>
+          <h3 className="text-4xl md:text-5xl font-bold text-foreground">Our Style Gallery</h3>
           <p className="text-muted-foreground max-w-2xl mx-auto">
             Take a look at some of our recent transformations and find inspiration for your next visit.
           </p>

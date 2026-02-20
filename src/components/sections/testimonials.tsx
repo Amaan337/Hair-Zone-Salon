@@ -49,12 +49,12 @@ export function Testimonials() {
       <div className="max-w-7xl mx-auto relative z-10">
         <div className="text-center mb-16 space-y-4 reveal">
           <h2 className="text-primary font-semibold tracking-widest uppercase text-sm">Testimonials</h2>
-          <h3 className="text-4xl md:text-5xl font-bold text-black">What Our Clients Say</h3>
+          <h3 className="text-4xl md:text-5xl font-bold text-foreground">What Our Clients Say</h3>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8 max-w-4xl mx-auto">
           {reviews.map((review, i) => (
-            <div key={i} className="reveal bg-white border border-primary/10 p-10 rounded-3xl relative shadow-sm hover:shadow-md transition-all duration-500">
+            <div key={i} className="reveal bg-card border border-primary/10 p-10 rounded-3xl relative shadow-sm hover:shadow-md transition-all duration-500">
               <Quote className="absolute top-6 right-8 w-12 h-12 text-primary/10" />
               
               <div className="flex gap-1 mb-6">
@@ -73,7 +73,7 @@ export function Testimonials() {
                   <AvatarFallback className="bg-primary text-white font-bold">{review.initials}</AvatarFallback>
                 </Avatar>
                 <div>
-                  <h5 className="font-bold text-lg text-black">{review.name}</h5>
+                  <h5 className="font-bold text-lg text-foreground">{review.name}</h5>
                   <p className="text-sm text-primary font-medium">{review.role}</p>
                 </div>
               </div>

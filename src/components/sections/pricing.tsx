@@ -53,11 +53,11 @@ export function Pricing() {
   }, []);
 
   return (
-    <section id="pricing" ref={sectionRef} className="py-24 px-6 bg-white">
+    <section id="pricing" ref={sectionRef} className="py-24 px-6 bg-background">
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-16 space-y-4 reveal">
           <h2 className="text-primary font-semibold tracking-widest uppercase text-sm">Price List</h2>
-          <h3 className="text-4xl md:text-5xl font-bold text-black">Transparent Pricing</h3>
+          <h3 className="text-4xl md:text-5xl font-bold text-foreground">Transparent Pricing</h3>
           <p className="text-muted-foreground max-w-2xl mx-auto">
             Premium quality shouldn't be a mystery. Here are our standard starting prices.
           </p>
@@ -67,14 +67,14 @@ export function Pricing() {
           {pricingData.map((category, idx) => (
             <div key={idx} className="reveal space-y-8" style={{ transitionDelay: `${idx * 150}ms` }}>
               <div className="pb-4 border-b-2 border-primary/20">
-                <h4 className="text-2xl font-bold text-black uppercase tracking-tight">{category.category}</h4>
+                <h4 className="text-2xl font-bold text-foreground uppercase tracking-tight">{category.category}</h4>
               </div>
               <ul className="space-y-6">
                 {category.items.map((item, i) => (
                   <li key={i} className="group flex justify-between items-end gap-4">
                     <div className="flex-1 space-y-1">
-                      <span className="text-lg font-medium group-hover:text-primary transition-colors">{item.name}</span>
-                      <div className="border-b border-dotted border-gray-300 w-full mb-1" />
+                      <span className="text-lg font-medium group-hover:text-primary transition-colors text-foreground">{item.name}</span>
+                      <div className="border-b border-dotted border-border w-full mb-1" />
                     </div>
                     <span className="text-xl font-bold text-primary">{item.price}</span>
                   </li>

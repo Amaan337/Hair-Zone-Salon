@@ -78,7 +78,7 @@ export function Contact() {
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-16 space-y-4 reveal">
           <h2 className="text-primary font-semibold tracking-widest uppercase text-sm">Get In Touch</h2>
-          <h3 className="text-4xl md:text-5xl font-bold text-black dark:text-white">Contact & Location</h3>
+          <h3 className="text-4xl md:text-5xl font-bold text-foreground">Contact & Location</h3>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
@@ -86,50 +86,50 @@ export function Contact() {
           <div className="space-y-12 reveal">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
               <div className="flex gap-4">
-                <div className="w-12 h-12 bg-white dark:bg-card rounded-xl shadow-md flex items-center justify-center text-primary flex-shrink-0">
+                <div className="w-12 h-12 bg-card rounded-xl shadow-md flex items-center justify-center text-primary flex-shrink-0 border">
                   <MapPin className="w-6 h-6" />
                 </div>
                 <div>
-                  <h5 className="font-bold text-lg">Address</h5>
+                  <h5 className="font-bold text-lg text-foreground">Address</h5>
                   <p className="text-muted-foreground">Akbari Jama Masjid Road, <br />Sector 22, Noida, UP 201301</p>
                 </div>
               </div>
               <div className="flex gap-4">
-                <div className="w-12 h-12 bg-white dark:bg-card rounded-xl shadow-md flex items-center justify-center text-primary flex-shrink-0">
+                <div className="w-12 h-12 bg-card rounded-xl shadow-md flex items-center justify-center text-primary flex-shrink-0 border">
                   <Phone className="w-6 h-6" />
                 </div>
                 <div>
-                  <h5 className="font-bold text-lg">Phone</h5>
+                  <h5 className="font-bold text-lg text-foreground">Phone</h5>
                   <p className="text-muted-foreground">+91 98765 43210 <br />+91 120 456 7890</p>
                 </div>
               </div>
               <div className="flex gap-4">
-                <div className="w-12 h-12 bg-white dark:bg-card rounded-xl shadow-md flex items-center justify-center text-primary flex-shrink-0">
+                <div className="w-12 h-12 bg-card rounded-xl shadow-md flex items-center justify-center text-primary flex-shrink-0 border">
                   <Mail className="w-6 h-6" />
                 </div>
                 <div>
-                  <h5 className="font-bold text-lg">Email</h5>
+                  <h5 className="font-bold text-lg text-foreground">Email</h5>
                   <p className="text-muted-foreground">info@hairzone.com <br />bookings@hairzone.com</p>
                 </div>
               </div>
               <div className="flex gap-4">
-                <div className="w-12 h-12 bg-white dark:bg-card rounded-xl shadow-md flex items-center justify-center text-primary flex-shrink-0">
+                <div className="w-12 h-12 bg-card rounded-xl shadow-md flex items-center justify-center text-primary flex-shrink-0 border">
                   <Clock className="w-6 h-6" />
                 </div>
                 <div>
-                  <h5 className="font-bold text-lg">Working Hours</h5>
+                  <h5 className="font-bold text-lg text-foreground">Working Hours</h5>
                   <p className="text-muted-foreground">Mon-Sat: 9am - 8pm <br />Sun: 10am - 4pm</p>
                 </div>
               </div>
             </div>
 
             {isSubmitted ? (
-              <div className="bg-white dark:bg-card p-12 rounded-3xl shadow-xl border border-primary/10 text-center space-y-6 animate-in fade-in zoom-in duration-500">
+              <div className="bg-card p-12 rounded-3xl shadow-xl border border-primary/10 text-center space-y-6 animate-in fade-in zoom-in duration-500">
                 <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto text-primary">
                   <CheckCircle2 className="w-10 h-10" />
                 </div>
                 <div className="space-y-2">
-                  <h4 className="text-3xl font-bold">Thank You!</h4>
+                  <h4 className="text-3xl font-bold text-foreground">Thank You!</h4>
                   <p className="text-muted-foreground text-lg">Your message has been sent successfully. We will get back to you shortly.</p>
                 </div>
                 <Button 
@@ -141,8 +141,8 @@ export function Contact() {
                 </Button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-6 bg-white dark:bg-card p-8 rounded-3xl shadow-xl border border-primary/10">
-                <h4 className="text-2xl font-bold mb-6">Send Us A Message</h4>
+              <form onSubmit={handleSubmit} className="space-y-6 bg-card p-8 rounded-3xl shadow-xl border border-primary/10">
+                <h4 className="text-2xl font-bold mb-6 text-foreground">Send Us A Message</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Input 
                     name="name"
