@@ -7,28 +7,19 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isAdmin() {
-      return isSignedIn() && exists(/databases/$(database)/documents/roles_blog_admin/$(request.auth.uid));
-    }
-
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
-    }
-
     match /blogPosts/{blogPostId} {
       allow get, list: if true;
-      allow create: if isAdmin() && request.resource.data.authorId == request.auth.uid;
-      allow update, delete: if isAdmin();
+      allow write: if isSignedIn();
     }
 
     match /contactMessages/{messageId} {
       allow create: if true;
-      allow read: if isAdmin();
+      allow read: if isSignedIn();
     }
 
     match /tags/{tagId} {
       allow get, list: if true;
-      allow create, update, delete: if isAdmin();
+      allow write: if isSignedIn();
     }
 
     match /roles_blog_admin/{userId} {
