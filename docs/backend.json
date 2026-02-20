@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "BlogPost": {
@@ -77,6 +78,41 @@
         "name",
         "slug"
       ]
+    },
+    "ContactMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ContactMessage",
+      "type": "object",
+      "description": "Stores messages sent by visitors via the contact form.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Full name of the person sending the message."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the sender.",
+          "format": "email"
+        },
+        "subject": {
+          "type": "string",
+          "description": "Subject of the message."
+        },
+        "message": {
+          "type": "string",
+          "description": "The actual message content."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "The timestamp when the message was sent.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "message"
+      ]
     }
   },
   "auth": {
@@ -94,7 +130,7 @@
           "schema": {
             "$ref": "#/backend/entities/BlogPost"
           },
-          "description": "Stores published blog posts that are publicly accessible. Documents in this collection must have a 'status' field set to 'PUBLISHED' and an 'authorId' field for ownership tracking. Includes denormalized 'authorId' for ownership, and 'status' for explicit state modeling. Read access is public, write access is restricted to blog administrators.",
+          "description": "Stores published blog posts.",
           "params": [
             {
               "name": "blogPostId",
@@ -104,58 +140,21 @@
         }
       },
       {
-        "path": "/users/{userId}/draftBlogPosts/{blogPostId}",
+        "path": "/contactMessages/{messageId}",
         "definition": {
-          "entityName": "BlogPost",
+          "entityName": "ContactMessage",
           "schema": {
-            "$ref": "#/backend/entities/BlogPost"
+            "$ref": "#/backend/entities/ContactMessage"
           },
-          "description": "Stores blog posts in a 'DRAFT' state, accessible only by the author or blog administrators. Documents must have a 'status' field set to 'DRAFT' and an 'authorId' field that matches the 'userId' in the path. This path uses Path-Based Ownership for authorization independence. Read/write access is restricted to the owning user or blog administrators.",
+          "description": "Stores contact form submissions. Publicly writeable, read-access restricted to admins.",
           "params": [
             {
-              "name": "userId",
-              "description": "The unique identifier of the user who owns the draft blog post."
-            },
-            {
-              "name": "blogPostId",
-              "description": "The unique identifier for a specific draft blog post."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/tags/{tagId}",
-        "definition": {
-          "entityName": "Tag",
-          "schema": {
-            "$ref": "#/backend/entities/Tag"
-          },
-          "description": "Stores categorization tags that can be applied to blog posts. These tags are globally readable. Read access is public, write access is restricted to blog administrators.",
-          "params": [
-            {
-              "name": "tagId",
-              "description": "The unique identifier for a specific tag."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/roles_blog_admin/{userId}",
-        "definition": {
-          "entityName": "BlogAdminRole",
-          "schema": {
-            "$ref": "#/backend/entities/BlogAdminRole"
-          },
-          "description": "A collection used for Database-Backed Access Control (DBAC) to define blog administrators. The document ID corresponds to the user's UID. The existence of a document here grants administrative privileges for managing blog content. (Note: 'BlogAdminRole' is a conceptual entity for this design's authorization structure.)",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of a user who is designated as a blog administrator."
+              "name": "messageId",
+              "description": "The unique identifier for a specific contact message."
             }
           ]
         }
       }
-    ],
-    "reasoning": "The Firestore structure for the 'Hair Zone Salon' blog prioritizes secure, scalable, and debuggable access by adhering to the core design principles. This is achieved primarily through **Authorization Independence**, **Structural Segregation**, and robust **Access Modeling**.\n\n**Authorization Independence via Denormalization:**\n\n1.  **Public Blog Posts (`/blogPosts/{blogPostId}`):** All published blog posts reside in a dedicated top-level collection. Read access to these documents is universal (public). Write access is restricted to authenticated 'blog administrators' as defined in the `/roles_blog_admin` collection. Because all documents in `/blogPosts` are intended for public consumption, no specific authorization fields need to be denormalized within each `BlogPost` document for *read* operations, as the intent is universal readability. For *write* operations, authorization relies on an external, distinct collection (`/roles_blog_admin`), eliminating `get()` calls on parent documents and ensuring atomic write operations.\n2.  **Draft Blog Posts (`/users/{userId}/draftBlogPosts/{blogPostId}`):** Drafts are stored in user-specific subcollections, leveraging **Path-Based Ownership**. The `userId` in the path (e.g., `/users/{request.auth.uid}/...`) directly identifies the owner. This makes authorization trivial and independent, as a user's `uid` must match the `userId` in the path to access their drafts. The `BlogPost` entity for drafts implicitly requires an `authorId` field within the document, which must match the `userId` in the path for robust rules, further ensuring authorization independence.\n3.  **Tags (`/tags/{tagId}`):** Similar to public blog posts, tags are globally readable by everyone and writeable only by blog administrators, ensuring simple and independent access control.\n\n**QAPs (Rules are not Filters):**\n\n1.  **Public Collections (`/blogPosts`, `/tags`):** By segregating published content into its own collection (`/blogPosts`), all documents within it are uniformly publicly readable. This perfectly supports 'Queries as Authorization Predicates' because any `list` operation on `/blogPosts` or `/tags` will return only publicly intended data without requiring complex server-side filtering logic in security rules. The rule simply grants `read` access to `allow read: if true;` for all documents.\n2.  **Private Collections (`/users/{userId}/draftBlogPosts`):** For user-specific drafts, the path structure `/users/{userId}/draftBlogPosts/{blogPostId}` inherently implements QAPs. A user can only query for their own drafts by specifying their `userId` in the path, ensuring that `list` operations implicitly filter by owner without additional rule-level filtering.\n\n**Structural Segregation & Explicit State Modeling:**\n\n*   **Homogeneous Security Posture:** The design strictly segregates content based on its security posture. Published content (public read) is in `/blogPosts`, while private content (author-only read/write) is in `/users/{userId}/draftBlogPosts`. This avoids mixing different access requirements within a single collection, simplifying security rules significantly.\n*   **Explicit State:** The `BlogPost` entity (implicitly extended for this design) should include a `status` field (e.g., `DRAFT`, `PUBLISHED`). This field explicitly models the lifecycle state, allowing security rules to easily differentiate access based on content status (e.g., only `PUBLISHED` posts appear in `/blogPosts`, only `DRAFT` posts in `/users/{userId}/draftBlogPosts`).\n\n**DBAC (Database-Backed Access Control):**\n\n*   **`roles_blog_admin`:** A dedicated collection (`/roles_blog_admin/{userId}`) is used to store the `uid`s of users who are blog administrators. The existence of a document `doc('/roles_blog_admin/' + request.auth.uid).exists()` serves as the authorization check for granting write permissions to `blogPosts` and `tags`, adhering to DBAC principles and avoiding custom claims."
+    ]
   }
 }
