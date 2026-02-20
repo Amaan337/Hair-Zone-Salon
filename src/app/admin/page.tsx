@@ -4,7 +4,7 @@
 import React, { useState } from 'react';
 import { Navbar } from '@/components/ui/navbar';
 import { Footer } from '@/components/sections/footer';
-import { useAuth, useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { useAuth, useCollection, useFirestore, useMemoFirebase, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { collection, doc, deleteDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,11 +15,13 @@ import { format } from 'date-fns';
 import { signInAnonymously } from 'firebase/auth';
 import { useUser } from '@/firebase';
 import Image from 'next/image';
+import { useToast } from '@/hooks/use-toast';
 
 export default function AdminDashboard() {
   const db = useFirestore();
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
+  const { toast } = useToast();
   const [editingPost, setEditingPost] = useState<any>(null);
   const [isAdding, setIsAdding] = useState(false);
 
@@ -49,10 +51,19 @@ export default function AdminDashboard() {
     setIsAdding(false);
   };
 
-  const handleSave = async () => {
-    if (!db || !user) return;
+  const handleSave = () => {
+    if (!db || !user || !title || !content) {
+      toast({
+        variant: "destructive",
+        title: "Missing Information",
+        description: "Please provide both a title and content for the post.",
+      });
+      return;
+    }
     
     const id = editingPost?.id || doc(collection(db, 'blogPosts')).id;
+    const postRef = doc(db, 'blogPosts', id);
+    
     const postData = {
       id,
       title,
@@ -64,12 +75,22 @@ export default function AdminDashboard() {
       authorId: user.uid
     };
 
-    try {
-      await setDoc(doc(db, 'blogPosts', id), postData);
-      resetForm();
-    } catch (error) {
-      console.error("Error saving post:", error);
-    }
+    // Non-blocking write
+    setDoc(postRef, postData, { merge: true })
+      .catch(async (error) => {
+        errorEmitter.emit('permission-error', new FirestorePermissionError({
+          path: postRef.path,
+          operation: editingPost ? 'update' : 'create',
+          requestResourceData: postData,
+        }));
+      });
+
+    toast({
+      title: "Success",
+      description: editingPost ? "Post updated successfully!" : "Post published successfully!",
+    });
+
+    resetForm();
   };
 
   const handleEdit = (post: any) => {
@@ -81,13 +102,21 @@ export default function AdminDashboard() {
     setIsAdding(true);
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = (id: string) => {
     if (!db || !confirm('Are you sure you want to delete this post?')) return;
-    try {
-      await deleteDoc(doc(db, 'blogPosts', id));
-    } catch (error) {
-      console.error("Error deleting post:", error);
-    }
+    
+    const postRef = doc(db, 'blogPosts', id);
+    deleteDoc(postRef).catch(async (error) => {
+      errorEmitter.emit('permission-error', new FirestorePermissionError({
+        path: postRef.path,
+        operation: 'delete',
+      }));
+    });
+
+    toast({
+      title: "Deleted",
+      description: "Post has been removed.",
+    });
   };
 
   if (isUserLoading) return <div className="pt-40 text-center">Loading...</div>;
