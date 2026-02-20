@@ -19,7 +19,6 @@ export function Contact() {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
-    subject: "",
     message: ""
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -70,7 +69,7 @@ export function Contact() {
         description: "Thank you for contacting us. We will get back to you shortly.",
       });
       
-      setFormData({ name: "", email: "", subject: "", message: "" });
+      setFormData({ name: "", email: "", message: "" });
     } catch (error) {
       toast({
         variant: "destructive",
@@ -153,13 +152,6 @@ export function Contact() {
                   required
                 />
               </div>
-              <Input 
-                name="subject"
-                value={formData.subject}
-                onChange={handleChange}
-                placeholder="Subject" 
-                className="h-12 border-secondary bg-secondary/20 dark:bg-secondary/5" 
-              />
               <Textarea 
                 name="message"
                 value={formData.message}
