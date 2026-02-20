@@ -1,13 +1,16 @@
 'use server';
 /**
- * @fileOverview Contact form notification flow.
+ * @fileOverview Contact form notification flow with Resend integration.
  *
- * This flow processes contact messages and prepares them for the admin email.
- * To send real emails to an inbox, you must integrate an email provider like Resend.
+ * This flow processes contact messages, formats them using AI, 
+ * and sends an email to the admin via Resend.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import { Resend } from 'resend';
+
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 const ContactNotificationInputSchema = z.object({
   name: z.string(),
@@ -43,7 +46,7 @@ Instructions:
 });
 
 /**
- * Server action to process contact messages.
+ * Server action to process contact messages and send email.
  */
 export async function processContactMessage(input: ContactNotificationInput): Promise<ContactNotificationOutput> {
   return contactNotificationFlow(input);
@@ -56,33 +59,30 @@ const contactNotificationFlow = ai.defineFlow(
     outputSchema: ContactNotificationOutputSchema,
   },
   async (input) => {
+    // 1. Generate formatted notification using Gemini
     const { output } = await notificationPrompt(input);
-    
-    /**
-     * NOTE FOR PRODUCTION:
-     * To receive this notification in your real Gmail/Outlook inbox (khanamaan0287@gmail.com),
-     * you need to use an email API. 
-     * 
-     * Example using Resend:
-     * 1. Run: npm install resend
-     * 2. Add RESEND_API_KEY to your .env
-     * 3. Uncomment this code:
-     * 
-     * const resend = new (await import('resend')).Resend(process.env.RESEND_API_KEY);
-     * await resend.emails.send({
-     *   from: 'Salon Notifications <onboarding@resend.dev>',
-     *   to: input.adminEmail,
-     *   subject: `New Inquiry from ${input.name}`,
-     *   text: output || 'New contact message received.',
-     * });
-     */
+    const formattedText = output || `New inquiry from ${input.name} (${input.email}): ${input.message}`;
 
-    console.log(`[Notification System] Notification prepared for: ${input.adminEmail}`);
-    console.log(`[Summary for Admin]: ${output}`);
+    // 2. Send email via Resend
+    try {
+      if (!process.env.RESEND_API_KEY) {
+        console.warn('RESEND_API_KEY is missing in .env file.');
+      } else {
+        await resend.emails.send({
+          from: 'Salon Notification <onboarding@resend.dev>',
+          to: input.adminEmail,
+          subject: `New Customer Inquiry: ${input.name}`,
+          text: formattedText,
+        });
+        console.log(`[Notification System] Email sent successfully to: ${input.adminEmail}`);
+      }
+    } catch (error) {
+      console.error('[Notification System] Error sending email:', error);
+    }
 
     return {
       status: 'success',
-      formattedNotification: output || 'New contact message received.',
+      formattedNotification: formattedText,
     };
   }
 );
