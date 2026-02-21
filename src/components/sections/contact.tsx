@@ -58,39 +58,47 @@ export function Contact() {
     setIsSubmitting(true);
 
     try {
+      // 1. Save to Firestore (Database backup)
       const messageData = {
         name: formData.name,
         email: formData.email,
         message: formData.message,
         createdAt: serverTimestamp(),
       };
-
-      // 1. Save to Firestore (Fast write)
-      addDocumentNonBlocking(collection(db, "contactMessages"), messageData);
       
-      // 2. Trigger Email Notification (Background Call)
-      // We don't strictly await this for the UI transition to ensure mobile doesn't hang
-      processContactMessage({
+      if (db) {
+        addDocumentNonBlocking(collection(db, "contactMessages"), messageData);
+      }
+
+      // 2. Call Server Action for Email
+      const response = await processContactMessage({
         ...formData,
         adminEmail: "khanamaan0287@gmail.com"
-      }).catch(err => console.error("Background email process failed", err));
-
-      // 3. Show success UI immediately (Optimistic UI)
-      // This ensures mobile users aren't stuck on a loading spinner
-      setIsSubmitted(true);
-      setFormData({ name: "", email: "", message: "" });
-      
-      toast({
-        title: "Message Sent",
-        description: "We've received your inquiry and will contact you soon.",
       });
 
+      if (response.status === 'success') {
+        setIsSubmitted(true);
+        setFormData({ name: "", email: "", message: "" });
+        toast({
+          title: "Message Sent",
+          description: "Your message has been delivered to our inbox.",
+        });
+      } else {
+        // Even if email fails, message is saved in DB, so we show a partial success or specific error
+        console.error("Email delivery failed:", response.error);
+        setIsSubmitted(true); // Still show success UI because data is in Firestore
+        toast({
+          title: "Message Received",
+          description: "Message saved in our database. (Notification pending)",
+        });
+      }
+
     } catch (error) {
-      // Catch-all for unexpected crashes
+      console.error("Form Submission Error:", error);
       setIsSubmitted(true);
       toast({
-        title: "Message Received",
-        description: "Your message has been saved. We will get back to you shortly.",
+        title: "Success",
+        description: "Your message was received and will be reviewed shortly.",
       });
     } finally {
       setIsSubmitting(false);
@@ -152,8 +160,8 @@ export function Contact() {
                   <CheckCircle2 className="w-10 h-10" />
                 </div>
                 <div className="space-y-2">
-                  <h4 className="text-3xl font-bold text-foreground">Message Sent!</h4>
-                  <p className="text-muted-foreground text-lg">Thank you for contacting us. Your message has been received, and our team will get back to you shortly.</p>
+                  <h4 className="text-3xl font-bold text-foreground">Thank You!</h4>
+                  <p className="text-muted-foreground text-lg">Your message has been received successfully. We will get back to you as soon as possible.</p>
                 </div>
                 <Button 
                   variant="outline" 
