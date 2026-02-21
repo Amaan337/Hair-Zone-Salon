@@ -59,37 +59,34 @@ export function Contact() {
 
     try {
       const messageData = {
-        ...formData,
+        name: formData.name,
+        email: formData.email,
+        message: formData.message,
         createdAt: serverTimestamp(),
       };
 
-      // 1. Save to Firestore (Our Database source of truth)
-      // This is non-blocking to ensure UI responsiveness
+      // 1. Save to Firestore (Fast write)
       addDocumentNonBlocking(collection(db, "contactMessages"), messageData);
       
-      // 2. Trigger Email Notification (Server Action)
-      // We hardcode the destination email here as requested
-      const result = await processContactMessage({
+      // 2. Trigger Email Notification (Background Call)
+      // We don't strictly await this for the UI transition to ensure mobile doesn't hang
+      processContactMessage({
         ...formData,
         adminEmail: "khanamaan0287@gmail.com"
-      });
+      }).catch(err => console.error("Background email process failed", err));
 
-      // Show success UI regardless of email status (since Firestore worked)
+      // 3. Show success UI immediately (Optimistic UI)
+      // This ensures mobile users aren't stuck on a loading spinner
       setIsSubmitted(true);
       setFormData({ name: "", email: "", message: "" });
       
-      if (result.emailSent) {
-        toast({
-          title: "Message Sent",
-          description: "We've received your inquiry and will contact you soon.",
-        });
-      } else {
-        // Log locally if email failed but show success to user as DB is updated
-        console.warn('Email notification could not be sent, but message was saved.');
-      }
+      toast({
+        title: "Message Sent",
+        description: "We've received your inquiry and will contact you soon.",
+      });
 
     } catch (error) {
-      // Catch-all for network issues or unexpected crashes
+      // Catch-all for unexpected crashes
       setIsSubmitted(true);
       toast({
         title: "Message Received",
