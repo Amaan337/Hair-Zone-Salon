@@ -14,6 +14,9 @@ const poppins = Poppins({
 export const metadata: Metadata = {
   title: 'Unisex Premium Salon | Premium Hair Care & Styling',
   description: 'Experience luxury hair services at Unisex Premium Salon. From haircuts to precision coloring, we define premium grooming.',
+  icons: {
+    icon: 'data:image/x-icon;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==',
+  },
 };
 
 export default function RootLayout({
