@@ -84,21 +84,22 @@ export function Contact() {
           description: "Your message has been delivered to our inbox.",
         });
       } else {
-        // Even if email fails, message is saved in DB, so we show a partial success or specific error
+        // If email fails, we show the actual error so the user can debug their Resend setup
         console.error("Email delivery failed:", response.error);
-        setIsSubmitted(true); // Still show success UI because data is in Firestore
         toast({
-          title: "Message Received",
-          description: "Message saved in our database. (Notification pending)",
+          variant: "destructive",
+          title: "Email Notification Failed",
+          description: response.error || "Please check your Resend API Key in .env",
         });
+        // Still save backup but keep user on form if it's a critical error
       }
 
-    } catch (error) {
+    } catch (error: any) {
       console.error("Form Submission Error:", error);
-      setIsSubmitted(true);
       toast({
-        title: "Success",
-        description: "Your message was received and will be reviewed shortly.",
+        variant: "destructive",
+        title: "Submission Error",
+        description: error.message || "An unexpected error occurred.",
       });
     } finally {
       setIsSubmitting(false);

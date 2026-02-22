@@ -31,7 +31,7 @@ export async function processContactMessage(input: ContactNotificationInput): Pr
   // 1. Validate API Key Presence
   if (!apiKey || apiKey === 'your_resend_api_key_here' || apiKey.trim() === '') {
     console.error('CRITICAL: RESEND_API_KEY is missing from .env file.');
-    return { status: 'error', emailSent: false, error: 'API Key Missing' };
+    return { status: 'error', emailSent: false, error: 'API Key Missing in .env' };
   }
 
   const resend = new Resend(apiKey);
