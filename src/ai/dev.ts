@@ -1,2 +1,4 @@
-// Flows will be imported for their side effects in this file.
-import './flows/contact-notification-flow';
+
+// Flows for Genkit Dev UI. 
+// Standard Server Actions are used instead for direct reliability.
+export {};
