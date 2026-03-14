@@ -1,8 +1,11 @@
-
 {
-  "name": "nextn",
+  "name": "hair-zone-salon",
   "version": "0.1.0",
   "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Amaan337/Hair-Zone-Salon.git"
+  },
   "scripts": {
     "dev": "next dev --turbopack -p 9002",
     "genkit:dev": "genkit start -- tsx src/ai/dev.ts",

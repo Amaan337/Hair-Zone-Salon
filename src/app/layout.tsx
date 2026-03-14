@@ -1,4 +1,3 @@
-
 import type {Metadata} from 'next';
 import './globals.css';
 import { FirebaseClientProvider } from '@/firebase';
@@ -12,10 +11,9 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: 'Unisex Premium Salon | Premium Hair Care & Styling',
-  description: 'Experience luxury hair services at Unisex Premium Salon. From haircuts to precision coloring, we define premium grooming.',
+  title: 'Hair Zone Salon | Premium Hair Care & Styling',
+  description: 'Experience luxury hair services at Hair Zone Salon. From haircuts to precision coloring, we define premium grooming.',
   icons: {
-    // This transparent 1x1 pixel icon replaces the default favicon
     icon: 'data:image/x-icon;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==',
   },
 };

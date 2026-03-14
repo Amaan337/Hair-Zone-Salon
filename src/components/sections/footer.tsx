@@ -48,7 +48,7 @@ export function Footer() {
               <div className="p-2 bg-primary rounded-lg text-white">
                 <Scissors className="h-6 w-6" />
               </div>
-              <span className="text-2xl font-bold tracking-tighter text-white uppercase">UNISEX PREMIUM</span>
+              <span className="text-2xl font-bold tracking-tighter text-white uppercase">HAIR ZONE</span>
             </div>
             <p className="text-gray-400 leading-relaxed">
               Elevating the grooming experience since 2008. We combine artistry with precision to deliver world-class hair care services.
@@ -120,7 +120,7 @@ export function Footer() {
         </div>
 
         <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4 text-gray-500 text-sm">
-          <p>© {new Date().getFullYear()} Unisex Premium Salon. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Hair Zone Salon. All rights reserved.</p>
           <div className="flex gap-8">
             <Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link>
             <Link href="/terms-of-service" className="hover:text-white transition-colors">Terms of Service</Link>

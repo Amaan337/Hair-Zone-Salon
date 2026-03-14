@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -54,7 +53,6 @@ export function Navbar() {
     }
   };
 
-  // Logic: White at the top of homepage, black when scrolled or on other pages
   const textColorClass = isScrolled 
     ? "text-foreground" 
     : (isHomePage ? "text-white" : "text-foreground");
@@ -77,7 +75,7 @@ export function Navbar() {
             "text-2xl font-bold tracking-tighter transition-colors uppercase",
             textColorClass
           )}>
-            UNISEX PREMIUM
+            HAIR ZONE
           </span>
         </Link>
 
